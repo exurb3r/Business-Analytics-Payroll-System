@@ -1,0 +1,37 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env.js';
+import { requestId } from './middleware/requestId.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { originCheck } from './middleware/originCheck.js';
+import { notFound } from './middleware/notFound.js';
+import { errorHandler } from './middleware/error.js';
+import { sendData } from './shared/http/respond.js';
+
+const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.corsOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  })
+);
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
+app.use(requestId);
+app.use(requestLogger);
+app.use(originCheck);
+
+app.get('/api/health', (req, res) => sendData(res, { ok: true }));
+
+// Feature routers are mounted here as each phase lands.
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

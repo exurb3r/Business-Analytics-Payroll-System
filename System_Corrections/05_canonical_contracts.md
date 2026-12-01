@@ -1,4 +1,4 @@
-# 05 — Canonical Contracts
+﻿# 05 â€” Canonical Contracts
 
 **This file is the build contract.** If code and this file disagree, fix one of them before continuing. If this file and `../mern-project-architecture-and-design.md` disagree, the Design Doc wins on architecture; this file wins on payroll math and data integrity, and the conflict must be resolved in both documents.
 
@@ -22,20 +22,20 @@ Target tree:
 
 ```text
 payroll-system/
-├── client/
-├── server/
-├── docs/
-│   ├── API.md
-│   ├── ROLES.md
-│   └── PAYROLL-RULES.md
-└── package.json
+â”œâ”€â”€ client/
+â”œâ”€â”€ server/
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ API.md
+â”‚   â”œâ”€â”€ ROLES.md
+â”‚   â””â”€â”€ PAYROLL-RULES.md
+â””â”€â”€ package.json
 ```
 
 ---
 
 ## 2. Domain model
 
-### 2.1 `users` — login and role
+### 2.1 `users` â€” login and role
 
 | Field | Type | Rules |
 |---|---|---|
@@ -51,11 +51,11 @@ payroll-system/
 
 Invariants:
 
-- No salary, bank, or schedule data in `users`.
+- No salary, bank, schedule, or `employeeId` field in `users`. The user-to-employee link is stored once, as `employees.userId`; DTOs resolve `employeeId` with an indexed lookup.
 - Never accept `role` from a self-service or employee payload.
 - The last active admin cannot be demoted or deactivated.
 
-### 2.2 `employees` — HR and pay record
+### 2.2 `employees` â€” HR and pay record
 
 | Field | Type | Rules |
 |---|---|---|
@@ -70,8 +70,8 @@ Invariants:
 | `dateHired` | Date | required |
 | `payType` | String | `monthly`, `daily`, `hourly` |
 | `baseRateMinor` | Number | integer > 0; monthly/daily/hourly per `payType` |
-| `schedule.workDays` | [String] | `mon`…`sun`; at least 1 |
-| `schedule.hoursPerDay` | Number | 1–24 |
+| `schedule.workDays` | [String] | `mon`â€¦`sun`; at least 1 |
+| `schedule.hoursPerDay` | Number | 1â€“24 |
 | `schedule.startTime`, `endTime` | String | `HH:mm` |
 | `schedule.breakMinutes` | Number | >= 0 |
 | `schedule.nightShift` | Boolean | default false |
@@ -87,7 +87,7 @@ Invariants:
 - Bank details never appear in list responses; reveal is a separate audited endpoint.
 - Changing `payType`/`baseRateMinor` requires an audit entry and an effective date.
 
-### 2.3 `attendance` — one row per employee-day
+### 2.3 `attendance` â€” one row per employee-day
 
 | Field | Type | Rules |
 |---|---|---|
@@ -209,7 +209,7 @@ Rules:
 
 | Field | Type | Rules |
 |---|---|---|
-| `key` | String | `sss`, `philhealth`, `hdmf`, `withholdingTax`, `payFrequency`, `holidays`, … |
+| `key` | String | `sss`, `philhealth`, `hdmf`, `withholdingTax`, `payFrequency`, `holidays`, â€¦ |
 | `value` | Mixed | table/object/array |
 | `effectiveFrom` | Date | required |
 | `effectiveTo` | Date | nullable |
@@ -219,7 +219,7 @@ Rules:
 Rules:
 
 - Contribution/tax tables and holiday multipliers are data, not code.
-- Resolve by period dates, not “current date”, so historical runs are reproducible.
+- Resolve by period dates, not â€œcurrent dateâ€, so historical runs are reproducible.
 - Store the resolved version in each payslip snapshot.
 
 ### 2.9 `auditLogs`
@@ -262,27 +262,27 @@ No numeric roles. No `superadmin` in the MVP.
 
 | Action | Admin | User (Employee) |
 |---|:---:|:---:|
-| Log in, refresh, log out | ✓ | ✓ |
-| Change own password | ✓ | ✓ |
-| View/edit own contact profile | ✓ | ✓ |
-| View all users, create accounts, change roles/status | ✓ | ✗ |
-| Create/edit/deactivate employees | ✓ | ✗ |
-| Edit salary, position, bank | ✓ | ✗ |
-| Submit own attendance | ✓ (if linked) | ✓ |
-| Approve/reject/override attendance | ✓ | ✗ |
-| View all attendance | ✓ | own only |
-| Create/close pay periods | ✓ | ✗ |
-| Create/calculate/approve/pay payroll runs | ✓ | ✗ |
-| View all payslips | ✓ | own only |
-| Download own payslip | ✓ | ✓ |
-| Manage settings/tax/contributions | ✓ | ✗ |
-| View audit logs | ✓ | ✗ |
-| Admin dashboard | ✓ | ✗ |
-| Employee dashboard | ✓ (own) | ✓ (own) |
+| Log in, refresh, log out | âœ“ | âœ“ |
+| Change own password | âœ“ | âœ“ |
+| View/edit own contact profile | âœ“ | âœ“ |
+| View all users, create accounts, change roles/status | âœ“ | âœ— |
+| Create/edit/deactivate employees | âœ“ | âœ— |
+| Edit salary, position, bank | âœ“ | âœ— |
+| Submit own attendance | âœ“ (if linked) | âœ“ |
+| Approve/reject/override attendance | âœ“ | âœ— |
+| View all attendance | âœ“ | own only |
+| Create/close pay periods | âœ“ | âœ— |
+| Create/calculate/approve/pay payroll runs | âœ“ | âœ— |
+| View all payslips | âœ“ | own only |
+| Download own payslip | âœ“ | âœ“ |
+| Manage settings/tax/contributions | âœ“ | âœ— |
+| View audit logs | âœ“ | âœ— |
+| Admin dashboard | âœ“ | âœ— |
+| Employee dashboard | âœ“ (own) | âœ“ (own) |
 
 ### 3.3 Enforcement
 
-- Route: `authenticate` → `authorize(...roles)`.
+- Route: `authenticate` â†’ `authorize(...roles)`.
 - Service: ownership check. Employee routes derive `employeeId` from `req.user`, never from the body/query.
 - Cross-employee access returns `404` (preferred) or `403`.
 - Client guards hide UI only.
@@ -296,7 +296,7 @@ No numeric roles. No `superadmin` in the MVP.
 
 - All stored and API money values are **integers in centavos**.
 - Names end in `Minor`: `baseRateMinor`, `grossMinor`, `netMinor`, `amountMinor`.
-- A peso value `₱1,234.56` is `123456`.
+- A peso value `â‚±1,234.56` is `123456`.
 - Never send `1234.56` for money.
 - Validate `Number.isSafeInteger(value) && value >= 0` for amounts; `baseRateMinor > 0`.
 
@@ -306,7 +306,7 @@ No numeric roles. No `superadmin` in the MVP.
 // shared/utils/money.js
 export function toMinor(input) {
   if (typeof input === 'number') return Math.round(input * 100);
-  const normalized = String(input).replace(/[₱,\s]/g, '');
+  const normalized = String(input).replace(/[â‚±,\s]/g, '');
   if (!/^-?\d+(\.\d{1,2})?$/.test(normalized)) throw new Error('Invalid money value');
   return Math.round(Number(normalized) * 100);
 }
@@ -387,11 +387,11 @@ Admin create also includes `employeeId`. Employee create derives it from `req.us
 ### 6.3 Status workflow
 
 ```text
-employee submit → pending
-admin approve   → approved (approvedBy, approvedAt)
-admin reject    → rejected (note required)
-admin create    → approved (source: admin, audited)
-admin override  → approved with audit before/after
+employee submit â†’ pending
+admin approve   â†’ approved (approvedBy, approvedAt)
+admin reject    â†’ rejected (note required)
+admin create    â†’ approved (source: admin, audited)
+admin override  â†’ approved with audit before/after
 ```
 
 Rules:
@@ -432,19 +432,19 @@ nightDiffMinutes = overlap([actualIn, actualOut], [22:00, 06:00]) across midnigh
 ### 7.1 Pay types and rates
 
 ```text
-monthlyWorkDays = workDaysPerWeek × 52 / 12        // 21.6667 for 5 days
+monthlyWorkDays = workDaysPerWeek Ã— 52 / 12        // 21.6667 for 5 days
 
 monthlyRateMinor =
   payType monthly: baseRateMinor
-  payType daily:   round(baseRateMinor × monthlyWorkDays)
-  payType hourly:  round(baseRateMinor × hoursPerDay × monthlyWorkDays)
+  payType daily:   round(baseRateMinor Ã— monthlyWorkDays)
+  payType hourly:  round(baseRateMinor Ã— hoursPerDay Ã— monthlyWorkDays)
 
 dailyRateMinor  = round(monthlyRateMinor / monthlyWorkDays)
 hourlyRateMinor = round(dailyRateMinor / hoursPerDay)
-perMinute       = dailyRateMinor / (hoursPerDay × 60)   // keep rational; round each line
+perMinute       = dailyRateMinor / (hoursPerDay Ã— 60)   // keep rational; round each line
 ```
 
-`workDaysPerWeek = employee.schedule.workDays.length` (1–7).
+`workDaysPerWeek = employee.schedule.workDays.length` (1â€“7).
 
 ### 7.2 Day multipliers
 
@@ -466,14 +466,14 @@ For each approved attendance row:
 if isAbsent or status != approved: dayEarnings = 0
 
 baseMinor      = round(dailyRateMinor)                            // one regular day
-premiumMinor   = round(dailyRateMinor × (dayMultiplier − 1))      // holiday/rest premium
-overtimeMinor  = round(overtimeMinutes × perMinute × overtimeMultiplier)  // 1.25 default
-nightDiffMinor = round(nightDiffMinutes × perMinute × nightDiffMultiplier) // 0.10 default
-lateMinor      = round(lateMinutes × perMinute)
-undertimeMinor = round(undertimeMinutes × perMinute)
+premiumMinor   = round(dailyRateMinor Ã— (dayMultiplier âˆ’ 1))      // holiday/rest premium
+overtimeMinor  = round(overtimeMinutes Ã— perMinute Ã— overtimeMultiplier)  // 1.25 default
+nightDiffMinor = round(nightDiffMinutes Ã— perMinute Ã— nightDiffMultiplier) // 0.10 default
+lateMinor      = round(lateMinutes Ã— perMinute)
+undertimeMinor = round(undertimeMinutes Ã— perMinute)
 
 dayEarnings      = baseMinor + premiumMinor + overtimeMinor + nightDiffMinor
-dayNetPreview    = max(0, dayEarnings − lateMinor − undertimeMinor)
+dayNetPreview    = max(0, dayEarnings âˆ’ lateMinor âˆ’ undertimeMinor)
 ```
 
 Important:
@@ -487,14 +487,14 @@ Important:
 ### 7.4 Period gross and taxable gross
 
 ```text
-periodEarnings  = Σ dayEarnings for approved attendance in the period
-additions       = Σ allowance + bonus adjustments (applied to this period)
+periodEarnings  = Î£ dayEarnings for approved attendance in the period
+additions       = Î£ allowance + bonus adjustments (applied to this period)
 grossMinor      = max(0, periodEarnings + additions)
 
-attendanceDeductionsMinor = Σ lateMinor + undertimeMinor
-taxableGrossMinor         = max(0, grossMinor − attendanceDeductionsMinor)
+attendanceDeductionsMinor = Î£ lateMinor + undertimeMinor
+taxableGrossMinor         = max(0, grossMinor âˆ’ attendanceDeductionsMinor)
 
-loansAndOtherDeductionsMinor = Σ loan + deduction adjustments
+loansAndOtherDeductionsMinor = Î£ loan + deduction adjustments
 ```
 
 Only active employees with a payslip for the run are included. An employee with no approved attendance gets a zero-pay payslip with a warning; this is visible, not hidden. `grossMinor` is the payslip gross before attendance/statutory deductions; `netMinor` is after all deductions.
@@ -505,13 +505,13 @@ Contributions and tax tables are settings values. Monthlyize the taxable gross:
 
 ```text
 periodsPerMonth     = settings.payFrequency.periodsPerMonth   // 1 monthly, 2 semi-monthly, 4.333 weekly
-monthlyEquivalent   = round(taxableGrossMinor × periodsPerMonth)
+monthlyEquivalent   = round(taxableGrossMinor Ã— periodsPerMonth)
 
 sssMonthly          = sssTable(monthlyEquivalent)
-philHealthMonthly   = round(clamp(monthlyEquivalent, floor, ceiling) × rate × employeeShare)
-hdmfMonthly         = min(round(clamp(monthlyEquivalent, 0, ceiling) × rate), maxEmployee)
+philHealthMonthly   = round(clamp(monthlyEquivalent, floor, ceiling) Ã— rate Ã— employeeShare)
+hdmfMonthly         = min(round(clamp(monthlyEquivalent, 0, ceiling) Ã— rate), maxEmployee)
 
-taxableMonthly      = max(0, monthlyEquivalent − sssMonthly − philHealthMonthly − hdmfMonthly)
+taxableMonthly      = max(0, monthlyEquivalent âˆ’ sssMonthly âˆ’ philHealthMonthly âˆ’ hdmfMonthly)
 taxMonthly          = taxTable(taxableMonthly)
 
 sssMinor            = round(sssMonthly / periodsPerMonth)
@@ -525,9 +525,9 @@ Net:
 ```text
 netMinor = max(0,
   grossMinor
-  − attendanceDeductionsMinor
-  − sssMinor − philHealthMinor − hdmfMinor − taxMinor
-  − loansAndOtherDeductionsMinor
+  âˆ’ attendanceDeductionsMinor
+  âˆ’ sssMinor âˆ’ philHealthMinor âˆ’ hdmfMinor âˆ’ taxMinor
+  âˆ’ loansAndOtherDeductionsMinor
 )
 ```
 
@@ -542,12 +542,12 @@ Rules:
 Reference tax table (monthly, sample effective 2026-01-01):
 
 ```text
-≤ 20,833          → 0
-≤ 33,332          → (x − 20,833) × 0.15
-≤ 66,666          → 1,875 + (x − 33,333) × 0.20
-≤ 166,666         → 8,541.80 + (x − 66,667) × 0.25
-≤ 666,666         → 33,541.80 + (x − 166,667) × 0.30
-> 666,666         → 183,541.80 + (x − 666,667) × 0.35
+â‰¤ 20,833          â†’ 0
+â‰¤ 33,332          â†’ (x âˆ’ 20,833) Ã— 0.15
+â‰¤ 66,666          â†’ 1,875 + (x âˆ’ 33,333) Ã— 0.20
+â‰¤ 166,666         â†’ 8,541.80 + (x âˆ’ 66,667) Ã— 0.25
+â‰¤ 666,666         â†’ 33,541.80 + (x âˆ’ 166,667) Ã— 0.30
+> 666,666         â†’ 183,541.80 + (x âˆ’ 666,667) Ã— 0.35
 ```
 
 (Values in pesos; store as minor units in settings.)
@@ -556,15 +556,15 @@ Reference tax table (monthly, sample effective 2026-01-01):
 
 Recommended earnings codes:
 
-- `BASE_PAY` — regular day pay (`dailyRate × days`).
-- `HOLIDAY_PREMIUM` — `dailyRate × (multiplier−1) × days`.
-- `OVERTIME` — OT minutes × rate × 1.25.
-- `NIGHT_DIFF` — ND minutes × rate × 0.10.
-- `ALLOWANCE` / `BONUS` — adjustments.
+- `BASE_PAY` â€” regular day pay (`dailyRate Ã— days`).
+- `HOLIDAY_PREMIUM` â€” `dailyRate Ã— (multiplierâˆ’1) Ã— days`.
+- `OVERTIME` â€” OT minutes Ã— rate Ã— 1.25.
+- `NIGHT_DIFF` â€” ND minutes Ã— rate Ã— 0.10.
+- `ALLOWANCE` / `BONUS` â€” adjustments.
 
 Deduction codes:
 
-- `LATE`, `UNDERTIME` — deductions from gross; they also reduce taxable gross.
+- `LATE`, `UNDERTIME` â€” deductions from gross; they also reduce taxable gross.
 - `SSS`, `PHILHEALTH`, `HDMF`, `WITHHOLDING_TAX`.
 - `LOAN`, `OTHER_DEDUCTION`.
 - `ABSENCE` is **not** a deduction line: an absent day pays 0, so adding an absence deduction would double-count it.
@@ -575,9 +575,9 @@ Deduction codes:
 
 ```text
 draft
-  → calculate → calculated
-  → approve   → approved   (transaction: run + payslips frozen + audit)
-  → pay       → paid       (locked)
+  â†’ calculate â†’ calculated
+  â†’ approve   â†’ approved   (transaction: run + payslips frozen + audit)
+  â†’ pay       â†’ paid       (locked)
 ```
 
 Rules:
@@ -586,31 +586,31 @@ Rules:
 - `calculate` only from `draft`/`calculated`.
 - `approve` only from `calculated`.
 - `pay` only from `approved`.
-- Recalculate after approval → `409 PAYROLL_LOCKED`.
-- Attendance changes on a calculated/approved/paid period → `409 PAYROLL_LOCKED`.
+- Recalculate after approval â†’ `409 PAYROLL_LOCKED`.
+- Attendance changes on a calculated/approved/paid period â†’ `409 PAYROLL_LOCKED`.
 - Corrections: new adjustment in the next period, or a reversal run. Never edit an approved payslip.
 - Approval is transactional. If payslip creation fails, the run stays `calculated`.
 
 ### 7.8 Worked example (test fixture)
 
 ```text
-baseRateMinor = 2_600_000        // ₱26,000.00 monthly
+baseRateMinor = 2_600_000        // â‚±26,000.00 monthly
 workDaysPerWeek = 5
 monthlyWorkDays = 21.6667
-dailyRateMinor = 120_000         // ₱1,200.00
+dailyRateMinor = 120_000         // â‚±1,200.00
 hoursPerDay = 8; scheduled break = 60
-scheduled 08:00–17:00
-actual 08:10–18:00, break 60
+scheduled 08:00â€“17:00
+actual 08:10â€“18:00, break 60
 
 lateMinutes = 10
 overtimeMinutes = 60
 perMinute = 120_000 / 480 = 250
 lateMinor = 2_500
-overtimeMinor = round(60 × 250 × 1.25) = 18_750
+overtimeMinor = round(60 Ã— 250 Ã— 1.25) = 18_750
 
-grossMinor = base 120_000 + overtime 18_750 = 138_750   // ₱1,387.50
+grossMinor = base 120_000 + overtime 18_750 = 138_750   // â‚±1,387.50
 attendanceDeductionsMinor = late 2_500
-dayNetPreview / net before statutory = 138_750 − 2_500 = 136_250   // ₱1,362.50
+dayNetPreview / net before statutory = 138_750 âˆ’ 2_500 = 136_250   // â‚±1,362.50
 ```
 
 The prototype produced three different values for this case. The calculator must produce `grossMinor = 138750`, `lateMinor = 2500`, and `net before statutory = 136250`.
@@ -705,7 +705,7 @@ All routes are under `/api`. `A` = admin, `U` = user (employee), `Auth` = any lo
   "success": true,
   "data": {
     "user": {
-      "id": "…",
+      "id": "â€¦",
       "email": "admin@example.com",
       "role": "admin",
       "employeeId": null,
@@ -719,8 +719,8 @@ All routes are under `/api`. `A` = admin, `U` = user (employee), `Auth` = any lo
 
 | Method | Path | Body |
 |---|---|---|
-| GET | `/users?page=&limit=&q=&role=&isActive=` | — |
-| POST | `/users` | `{ email, password?, role, employeeId? }` |
+| GET | `/users?page=&limit=&q=&role=&isActive=` | â€” |
+| POST | `/users` | `{ email, password?, role }`; link an employee with `employees.userId`, never here |
 | PATCH | `/users/:id/role` | `{ role }` |
 | PATCH | `/users/:id/status` | `{ isActive }` |
 
@@ -728,9 +728,9 @@ All routes are under `/api`. `A` = admin, `U` = user (employee), `Auth` = any lo
 
 | Method | Path | Body |
 |---|---|---|
-| GET | `/employees?page=&limit=&q=&status=` | — |
+| GET | `/employees?page=&limit=&q=&status=` | â€” |
 | POST | `/employees` | employee payload |
-| GET | `/employees/:id` | — |
+| GET | `/employees/:id` | â€” |
 | PATCH | `/employees/:id` | partial payload |
 | GET | `/employees/:id/bank` | audited reveal |
 
@@ -763,43 +763,43 @@ Create payload:
 
 | Method | Path | Access | Body |
 |---|---|---|---|
-| GET | `/attendance/me?from=&to=` | U | — |
+| GET | `/attendance/me?from=&to=` | U | â€” |
 | POST | `/attendance/me` | U | `{ date, timeIn, timeOut, breakMinutes, isAbsent, note }` |
 | PATCH | `/attendance/me/:id` | U (pending only) | partial |
-| GET | `/attendance?date=&from=&to=&employeeId=&status=&page=&limit=` | A | — |
+| GET | `/attendance?date=&from=&to=&employeeId=&status=&page=&limit=` | A | â€” |
 | POST | `/attendance` | A | employeeId + attendance body; creates approved |
 | PATCH | `/attendance/:id` | A | override; audited |
-| PATCH | `/attendance/:id/approve` | A | — |
+| PATCH | `/attendance/:id/approve` | A | â€” |
 | PATCH | `/attendance/:id/reject` | A | `{ note }` |
 
 ### 9.5 Pay periods (admin)
 
 | Method | Path | Body |
 |---|---|---|
-| GET | `/pay-periods?year=&status=` | — |
+| GET | `/pay-periods?year=&status=` | â€” |
 | POST | `/pay-periods` | `{ label, startDate, endDate, payDate }` |
-| GET | `/pay-periods/:id` | — |
+| GET | `/pay-periods/:id` | â€” |
 | PATCH | `/pay-periods/:id` | `{ payDate?, status? }` |
 
 ### 9.6 Payroll runs (admin)
 
 | Method | Path | Body / notes |
 |---|---|---|
-| GET | `/payroll/runs?periodId=&status=&page=&limit=` | — |
-| POST | `/payroll/runs` | `{ periodId }` → draft |
+| GET | `/payroll/runs?periodId=&status=&page=&limit=` | â€” |
+| POST | `/payroll/runs` | `{ periodId }` â†’ draft |
 | GET | `/payroll/runs/:runId` | run + totals |
-| POST | `/payroll/runs/:runId/calculate` | → calculated |
-| POST | `/payroll/runs/:runId/approve` | → approved; transactional |
-| POST | `/payroll/runs/:runId/pay` | → paid; locked |
-| GET | `/payroll/runs/:runId/payslips?page=&limit=` | — |
+| POST | `/payroll/runs/:runId/calculate` | â†’ calculated |
+| POST | `/payroll/runs/:runId/approve` | â†’ approved; transactional |
+| POST | `/payroll/runs/:runId/pay` | â†’ paid; locked |
+| GET | `/payroll/runs/:runId/payslips?page=&limit=` | â€” |
 
 Adjustments:
 
 | Method | Path | Body |
 |---|---|---|
-| GET | `/payroll/adjustments?periodId=&employeeId=` | — |
+| GET | `/payroll/adjustments?periodId=&employeeId=` | â€” |
 | POST | `/payroll/adjustments` | `{ employeeId, periodId, type, amountMinor, reason }` |
-| PATCH | `/payroll/adjustments/:id/cancel` | — |
+| PATCH | `/payroll/adjustments/:id/cancel` | â€” |
 
 ### 9.7 Payslips
 
@@ -816,7 +816,7 @@ Payslip response (shape):
 {
   "success": true,
   "data": {
-    "id": "…",
+    "id": "â€¦",
     "period": { "label": "2026-12", "startDate": "2026-12-01", "endDate": "2026-12-31" },
     "status": "approved",
     "earnings": [
@@ -829,7 +829,7 @@ Payslip response (shape):
     ],
     "grossMinor": 2418750,
     "netMinor": 2306250,
-    "employee": { "id": "…", "employeeNo": "EMP-0001", "name": "Juan Dela Cruz" }
+    "employee": { "id": "â€¦", "employeeNo": "EMP-0001", "name": "Juan Dela Cruz" }
   }
 }
 ```
@@ -838,10 +838,10 @@ Payslip response (shape):
 
 | Method | Path | Body |
 |---|---|---|
-| GET | `/settings?asOf=YYYY-MM-DD` | — |
-| GET | `/settings/:key?asOf=YYYY-MM-DD` | — |
+| GET | `/settings?asOf=YYYY-MM-DD` | â€” |
+| GET | `/settings/:key?asOf=YYYY-MM-DD` | â€” |
 | PATCH | `/settings/:key` | `{ value, effectiveFrom }` |
-| GET | `/calendar/holidays?year=` | Auth | — |
+| GET | `/calendar/holidays?year=` | Auth | â€” |
 
 ### 9.9 Audit (admin)
 
@@ -863,7 +863,7 @@ Admin dashboard data:
   "headcount": 42,
   "activeEmployees": 40,
   "pendingAttendance": 3,
-  "currentRun": { "id": "…", "status": "calculated", "periodLabel": "2026-12" },
+  "currentRun": { "id": "â€¦", "status": "calculated", "periodLabel": "2026-12" },
   "upcomingPayDate": "2026-12-30",
   "recentAudit": []
 }
@@ -954,7 +954,7 @@ Only `VITE_*` variables are exposed to the browser. Never put secrets there.
 | `/admin/settings` | A | Settings/tables |
 | `/admin/audit` | A | Audit logs |
 | `/unauthorized` | Auth | 403 |
-| `*` | — | 404 |
+| `*` | â€” | 404 |
 
 Rules:
 
@@ -1030,14 +1030,14 @@ export function deriveAttendanceStatus(record) {
 | Roles | `admin`, `user` strings | Design Doc; removes magic numbers |
 | Money | Integer minor units | Design Doc; prevents float drift |
 | Pay frequency | Monthly default, configurable | Simplest MVP; calculator supports period monthlyization |
-| Daily rate | `monthlyRate / (workDaysPerWeek×52/12)` | One formula; annualized work weeks |
-| Overtime | 1.25×, approved attendance only | Common PH rule; data-driven multiplier |
-| Night diff | 10%, 22:00–06:00 overlap | Common PH rule; computed from actual times |
+| Daily rate | `monthlyRate / (workDaysPerWeekÃ—52/12)` | One formula; annualized work weeks |
+| Overtime | 1.25Ã—, approved attendance only | Common PH rule; data-driven multiplier |
+| Night diff | 10%, 22:00â€“06:00 overlap | Common PH rule; computed from actual times |
 | Holiday pay | Multiplier/premium on the day | Prevents full-month + holiday double pay |
 | Absence | Zero day pay; no full-month base | Fixes partial-month full-pay defect |
 | Tax timing | After mandatory contributions | Correct taxable base |
 | Contributions | Effective-dated settings | Design Doc: rates are data |
-| Payroll lifecycle | draft → calculated → approved → paid | Design Doc |
+| Payroll lifecycle | draft â†’ calculated â†’ approved â†’ paid | Design Doc |
 | Payslips | Immutable snapshots | Design Doc |
 | Corrections | Future adjustment/reversal | Preserves history |
 | Auth | httpOnly cookies + refresh rotation | Design Doc; XSS-resistant |

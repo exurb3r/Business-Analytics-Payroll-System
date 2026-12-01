@@ -253,6 +253,7 @@ Rules:
 - `email` unique + lowercase.
 - `tokenVersion` invalidates refresh tokens on logout/password change.
 - Do **not** put salary or bank data in `users`.
+- Do **not** store `employeeId` on `users`; the one link is `employees.userId`.
 
 ### B3.2 Auth flow
 
@@ -266,7 +267,7 @@ Rules:
   - compare bcrypt;
   - update `lastLoginAt`;
   - issue access + refresh cookies;
-  - return safe user + `employeeId` if linked.
+  - return safe user + `employeeId` resolved from `employees.userId`.
 - `refresh(refreshToken)`:
   - verify with `REFRESH_TOKEN_SECRET`;
   - load user;
@@ -307,7 +308,7 @@ POST /api/auth/logout      authenticated
 
 ```text
 GET   /api/users
-POST  /api/users                 { email, password?, role, employeeId? }
+POST  /api/users                 { email, password?, role }
 PATCH /api/users/:id/role        { role }
 PATCH /api/users/:id/status      { isActive }
 GET   /api/users/me
@@ -321,7 +322,7 @@ Rules:
 - Never accept `role` from an employee/self-service payload.
 - Guard the **last active admin**: cannot demote or deactivate the final one.
 - New accounts get `mustChangePassword: true` unless the admin explicitly sets a temporary password flow.
-- `GET /api/users/me` returns `{ id, email, role, employeeId, mustChangePassword }`; no hash.
+- `GET /api/users/me` returns `{ id, email, role, employeeId, mustChangePassword }`; `employeeId` is resolved from `employees.userId`, not stored on `users`; no hash.
 
 ### B3.4 Seed the first admin
 
@@ -330,7 +331,7 @@ Rules:
 - Requires `ADMIN_EMAIL`, `ADMIN_PASSWORD`, optional `ADMIN_NAME`.
 - Refuses to run if an admin already exists (unless `--force` with an explicit flag).
 - Hashes with bcrypt cost 12.
-- Creates `users` + optional `employees` record.
+- Creates the admin `users` record only; link an employee later through `employees.userId`.
 - Never exposed as an HTTP endpoint.
 
 **Verify:** `POST /api/auth/signup` → `404`; seed script runs once; login works; wrong password and unknown email return the same 401; refresh rotates; logout invalidates.
@@ -341,7 +342,7 @@ Rules:
 
 Create:
 
-- `middleware/authenticate.js` — parse `/^Bearer\s+(.+)$/i` **or** the access cookie; verify; load user; reject inactive; attach `req.user = { id, role, employeeId }`.
+- `middleware/authenticate.js` - parse `/^Bearer\s+(.+)$/i` **or** the access cookie; verify; load user; reject inactive; resolve `employeeId` from `employees.userId`; attach `req.user = { id, role, employeeId, mustChangePassword }`.
 - `middleware/authorize.js` — `authorize(...roles)`; 403 when the role is wrong.
 - `middleware/validate.js` — Zod/Joi schema for `body`, `query`, `params`; 422 with field details.
 - `middleware/error.js` — one handler; stable codes; no stack in production.

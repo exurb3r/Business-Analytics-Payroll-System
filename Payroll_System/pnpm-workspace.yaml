@@ -1,0 +1,9 @@
+packages:
+  - client
+  - server
+
+# Vite needs esbuild's install script.
+# Downloaded lazily when transaction tests first run; not needed for P0.
+allowBuilds:
+  esbuild: true
+  mongodb-memory-server: false

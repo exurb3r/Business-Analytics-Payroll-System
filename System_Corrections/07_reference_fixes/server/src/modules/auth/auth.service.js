@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import { User } from '../users/user.model.js';
+import { Employee } from '../employees/employee.model.js';
 import { unauthorized } from '../../shared/errors/AppError.js';
 import {
   ACCESS_COOKIE_MAX_AGE_MS,
@@ -19,12 +20,14 @@ function cookieBase() {
   };
 }
 
-export function toSafeUser(user) {
+export async function toSafeUser(user) {
+  // The link is stored once, on employees.userId. Do not duplicate it on users.
+  const employee = await Employee.findOne({ userId: user._id }).select('_id').lean();
   return {
     id: user._id.toString(),
     email: user.email,
     role: user.role,
-    employeeId: user.employeeId ? user.employeeId.toString() : null,
+    employeeId: employee?._id ? employee._id.toString() : null,
     mustChangePassword: Boolean(user.mustChangePassword),
   };
 }
@@ -81,7 +84,7 @@ export async function login({ email, password }) {
   user.lastLoginAt = new Date();
   await user.save();
 
-  return { user: toSafeUser(user), tokens: signTokens(user) };
+  return { user: await toSafeUser(user), tokens: signTokens(user) };
 }
 
 export async function refresh(refreshToken) {
@@ -107,7 +110,7 @@ export async function refresh(refreshToken) {
     throw unauthorized('TOKEN_REVOKED', 'Session has been revoked');
   }
 
-  return { user: toSafeUser(user), tokens: signTokens(user) };
+  return { user: await toSafeUser(user), tokens: signTokens(user) };
 }
 
 export async function logout(userId) {
@@ -137,5 +140,5 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   user.tokenVersion = Number(user.tokenVersion || 0) + 1;
   await user.save();
 
-  return toSafeUser(user);
+  return await toSafeUser(user);
 }

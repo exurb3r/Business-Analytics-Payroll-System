@@ -22,12 +22,6 @@ const userSchema = new Schema(
       enum: ALL_ROLES,
       required: true,
     },
-    employeeId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Employee',
-      unique: true,
-      sparse: true,
-    },
     isActive: {
       type: Boolean,
       default: true,

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../modules/users/user.model.js';
+import { Employee } from '../modules/employees/employee.model.js';
 import { unauthorized } from '../shared/errors/AppError.js';
 
 export const ACCESS_COOKIE_NAME = 'ba_access';
@@ -24,7 +25,7 @@ export async function authenticate(req, res, next) {
     }
 
     const user = await User.findById(payload.sub)
-      .select('_id email role employeeId isActive tokenVersion mustChangePassword');
+      .select('_id email role isActive tokenVersion mustChangePassword');
 
     if (!user || !user.isActive) {
       throw unauthorized('UNAUTHENTICATED', 'Account is inactive or missing');
@@ -34,11 +35,13 @@ export async function authenticate(req, res, next) {
       throw unauthorized('TOKEN_REVOKED', 'Session has been revoked');
     }
 
+    const employee = await Employee.findOne({ userId: user._id }).select('_id').lean();
+
     req.user = {
       id: user._id.toString(),
       email: user.email,
       role: user.role,
-      employeeId: user.employeeId ? user.employeeId.toString() : null,
+      employeeId: employee?._id ? employee._id.toString() : null,
       mustChangePassword: Boolean(user.mustChangePassword),
     };
 

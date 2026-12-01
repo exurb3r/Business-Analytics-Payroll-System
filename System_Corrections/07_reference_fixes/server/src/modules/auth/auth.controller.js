@@ -7,7 +7,6 @@ import {
   logout,
   refresh,
   setAuthCookies,
-  toSafeUser,
 } from './auth.service.js';
 import { REFRESH_COOKIE_NAME } from './auth.constants.js';
 
@@ -38,5 +37,6 @@ export const meController = asyncHandler(async (req, res) => {
 export const changePasswordController = asyncHandler(async (req, res) => {
   if (!req.user?.id) throw unauthorized();
   const safeUser = await changePassword(req.user.id, req.body);
+  clearAuthCookies(res);
   res.status(200).json({ success: true, data: { user: safeUser } });
 });

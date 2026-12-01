@@ -222,7 +222,7 @@ Additional problems:
 ```text
 Users (admin only)
   GET    /api/users
-  POST   /api/users                 { email, role, employeeId? } → mustChangePassword
+  POST   /api/users                 { email, role } → mustChangePassword; link employee via employees.userId
   PATCH  /api/users/:id/role        { role }  (guard last admin)
   PATCH  /api/users/:id/status      { isActive } (guard last admin)
 
