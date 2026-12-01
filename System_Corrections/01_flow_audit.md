@@ -126,17 +126,29 @@ The full rules live in `05_canonical_contracts.md` and `07_reference_fixes/serve
 monthlyWorkDays = workDaysPerWeek × 52 / 12
 dailyRateMinor  = round(monthlyRateMinor / monthlyWorkDays)
 
-basePayMinor    = dailyRateMinor × dayMultiplier
+basePayMinor    = dailyRateMinor
+premiumMinor    = round(dailyRateMinor × (dayMultiplier − 1))
 overtimeMinor   = round(overtimeMinutes × perMinuteMinor × 1.25)
 nightDiffMinor  = round(nightDiffMinutes × perMinuteMinor × 0.10)
 lateMinor       = round(lateMinutes × perMinuteMinor)
 undertimeMinor  = round(undertimeMinutes × perMinuteMinor)
 
-grossDayMinor   = max(0, basePayMinor + overtimeMinor + nightDiffMinor − lateMinor − undertimeMinor)
-periodGross     = Σ grossDayMinor for approved days in the period
-taxable         = max(0, periodGross − sss − philHealth − hdmf)
-tax             = taxTable(taxable)
-net             = periodGross − sss − philHealth − hdmf − tax
+dayEarnings     = basePayMinor + premiumMinor + overtimeMinor + nightDiffMinor
+periodEarnings  = Σ dayEarnings for approved days in the period
+grossMinor      = periodEarnings + allowances + bonuses
+
+attendanceDeductions = Σ lateMinor + undertimeMinor
+taxableGross    = max(0, grossMinor − attendanceDeductions)
+taxableMonthly  = taxableGross × periodsPerMonth
+sssMonthly      = sssTable(taxableMonthly)
+philHealthMonthly = philHealthTable(taxableMonthly)
+hdmfMonthly     = hdmfTable(taxableMonthly)
+taxMonthly      = taxTable(max(0, taxableMonthly − sssMonthly − philHealthMonthly − hdmfMonthly))
+sss             = round(sssMonthly / periodsPerMonth)
+philHealth      = round(philHealthMonthly / periodsPerMonth)
+hdmf            = round(hdmfMonthly / periodsPerMonth)
+tax             = round(taxMonthly / periodsPerMonth)
+net             = max(0, grossMinor − attendanceDeductions − sss − philHealth − hdmf − tax − loans − other)
 ```
 
 All amounts are integers in centavos. The calculator is pure and has no database access.

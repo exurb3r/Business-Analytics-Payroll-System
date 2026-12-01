@@ -463,62 +463,78 @@ Multipliers come from `settings`/holiday data, effective-dated. Do not hard-code
 For each approved attendance row:
 
 ```text
-if isAbsent or status != approved: dayGross = 0
+if isAbsent or status != approved: dayEarnings = 0
 
-baseMinor      = round(dailyRateMinor × dayMultiplier)
-premiumMinor   = round(dailyRateMinor × (dayMultiplier − 1))   // display split
+baseMinor      = round(dailyRateMinor)                            // one regular day
+premiumMinor   = round(dailyRateMinor × (dayMultiplier − 1))      // holiday/rest premium
 overtimeMinor  = round(overtimeMinutes × perMinute × overtimeMultiplier)  // 1.25 default
 nightDiffMinor = round(nightDiffMinutes × perMinute × nightDiffMultiplier) // 0.10 default
 lateMinor      = round(lateMinutes × perMinute)
 undertimeMinor = round(undertimeMinutes × perMinute)
 
-dayGross = max(0, baseMinor + overtimeMinor + nightDiffMinor − lateMinor − undertimeMinor)
+dayEarnings      = baseMinor + premiumMinor + overtimeMinor + nightDiffMinor
+dayNetPreview    = max(0, dayEarnings − lateMinor − undertimeMinor)
 ```
 
 Important:
 
-- `baseMinor` already includes the holiday/rest multiplier. If the payslip shows `holidayPremium`, split it out for display (`base + premium`) and do not add it twice.
+- `BASE_PAY` is the regular day value; `HOLIDAY_PREMIUM` is the extra multiplier amount. Their sum is the day's gross; do not add the multiplier twice.
 - Overtime is computed once. It is not embedded in `baseMinor`.
 - A holiday is not a second full day wage on top of a monthly salary. It is a multiplier/premium on the day actually worked.
 - Absence pays 0. Do not start from a full monthly salary and subtract absences.
+- `lateMinor` and `undertimeMinor` are **deductions** from gross, not negative earnings. They also reduce the taxable gross.
 
-### 7.4 Period gross
+### 7.4 Period gross and taxable gross
 
 ```text
-periodDaysGross = Σ dayGross for approved attendance in the period
+periodEarnings  = Σ dayEarnings for approved attendance in the period
 additions       = Σ allowance + bonus adjustments (applied to this period)
-subtractions    = Σ deduction + loan adjustments (applied to this period)
-grossMinor      = max(0, periodDaysGross + additions − subtractions)
+grossMinor      = max(0, periodEarnings + additions)
+
+attendanceDeductionsMinor = Σ lateMinor + undertimeMinor
+taxableGrossMinor         = max(0, grossMinor − attendanceDeductionsMinor)
+
+loansAndOtherDeductionsMinor = Σ loan + deduction adjustments
 ```
 
-Only active employees with a payslip for the run are included. An employee with no approved attendance gets a zero-pay payslip with a warning; this is visible, not hidden.
+Only active employees with a payslip for the run are included. An employee with no approved attendance gets a zero-pay payslip with a warning; this is visible, not hidden. `grossMinor` is the payslip gross before attendance/statutory deductions; `netMinor` is after all deductions.
 
 ### 7.5 Contributions and tax
 
-Contributions and tax tables are settings values. For a monthly period:
+Contributions and tax tables are settings values. Monthlyize the taxable gross:
 
 ```text
-sssMinor        = sssTable(monthlyEquivalentGross)
-philHealthMinor = round(clamp(monthlyEquivalentGross, 10_000_00, 100_000_00) × 0.05 / 2)
-hdmfMinor       = min(round(clamp(monthlyEquivalentGross, 0, 10_000_00) × 0.02), 200_00)
+periodsPerMonth     = settings.payFrequency.periodsPerMonth   // 1 monthly, 2 semi-monthly, 4.333 weekly
+monthlyEquivalent   = round(taxableGrossMinor × periodsPerMonth)
 
-taxableMonthly  = max(0, monthlyEquivalentGross − sss − philHealth − hdmf)
-taxMinor        = taxTable(taxableMonthly)
-netMinor        = max(0, grossMinor − sss − philHealth − hdmf − tax)
+sssMonthly          = sssTable(monthlyEquivalent)
+philHealthMonthly   = round(clamp(monthlyEquivalent, floor, ceiling) × rate × employeeShare)
+hdmfMonthly         = min(round(clamp(monthlyEquivalent, 0, ceiling) × rate), maxEmployee)
+
+taxableMonthly      = max(0, monthlyEquivalent − sssMonthly − philHealthMonthly − hdmfMonthly)
+taxMonthly          = taxTable(taxableMonthly)
+
+sssMinor            = round(sssMonthly / periodsPerMonth)
+philHealthMinor     = round(philHealthMonthly / periodsPerMonth)
+hdmfMinor           = round(hdmfMonthly / periodsPerMonth)
+taxMinor            = round(taxMonthly / periodsPerMonth)
 ```
 
-For non-monthly periods, monthlyize the period gross:
+Net:
 
 ```text
-periodsPerMonth     = settings.payFrequency.periodsPerMonth   // 2 for semi-monthly, 4.333 for weekly
-monthlyEquivalent   = round(grossMinor × periodsPerMonth)
-monthlyContribution = table(monthlyEquivalent)
-periodContribution  = round(monthlyContribution / periodsPerMonth)
+netMinor = max(0,
+  grossMinor
+  − attendanceDeductionsMinor
+  − sssMinor − philHealthMinor − hdmfMinor − taxMinor
+  − loansAndOtherDeductionsMinor
+)
 ```
 
 Rules:
 
 - Tax is computed **after** mandatory contributions.
+- Late/undertime reduce the taxable gross; loans and other deductions do not.
 - Use effective-dated tables; a historical run uses the table effective for its period.
 - Record the table versions in the payslip snapshot.
 - Sample tables are policy inputs, not legal advice. Replace with the employer's current tables.
@@ -548,9 +564,10 @@ Recommended earnings codes:
 
 Deduction codes:
 
-- `LATE`, `UNDERTIME`, `ABSENCE` (0 pay is already reflected; do not double-deduct).
+- `LATE`, `UNDERTIME` — deductions from gross; they also reduce taxable gross.
 - `SSS`, `PHILHEALTH`, `HDMF`, `WITHHOLDING_TAX`.
 - `LOAN`, `OTHER_DEDUCTION`.
+- `ABSENCE` is **not** a deduction line: an absent day pays 0, so adding an absence deduction would double-count it.
 
 `grossMinor` equals the sum of earnings. `netMinor` equals gross minus deductions. The client never recomputes these.
 
@@ -590,10 +607,13 @@ overtimeMinutes = 60
 perMinute = 120_000 / 480 = 250
 lateMinor = 2_500
 overtimeMinor = round(60 × 250 × 1.25) = 18_750
-dayGross = 120_000 + 18_750 − 2_500 = 136_250   // ₱1,362.50
+
+grossMinor = base 120_000 + overtime 18_750 = 138_750   // ₱1,387.50
+attendanceDeductionsMinor = late 2_500
+dayNetPreview / net before statutory = 138_750 − 2_500 = 136_250   // ₱1,362.50
 ```
 
-The prototype produced three different values for this case. The calculator must produce `136250`.
+The prototype produced three different values for this case. The calculator must produce `grossMinor = 138750`, `lateMinor = 2500`, and `net before statutory = 136250`.
 
 ---
 
@@ -885,6 +905,7 @@ Rules:
 - Never commit `.env`; commit `.env.example`.
 - Access and refresh secrets must differ.
 - `COOKIE_SECURE=true` in production.
+- `BANK_ENCRYPTION_KEY` is required before any bank field is written; a seed-only local server may start without it.
 - Rotate secrets on a schedule; rotating invalidates sessions.
 
 ### 10.2 Client

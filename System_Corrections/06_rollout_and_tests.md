@@ -138,7 +138,7 @@ Tests (mandatory):
 
 | Case | Input | Expected |
 |---|---|---|
-| Monthly regular | ₱26,000 monthly, 5 days, 08:00–17:00, 08:10–18:00 | day gross 136,250 minor |
+| Monthly regular | ₱26,000 monthly, 5 days, 08:00–17:00, 08:10–18:00 | gross 138,750; late 2,500; net before statutory 136,250 minor |
 | Daily rate | ₱1,200/day | daily 120,000; same day result |
 | Hourly rate | ₱150/h, 8h | daily 120,000 |
 | Partial period | 10 approved days | sum of 10 day pays, not full month |

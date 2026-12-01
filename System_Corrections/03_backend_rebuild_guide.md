@@ -623,13 +623,14 @@ Rules:
   - monthly: `round(baseRateMinor / monthlyWorkDays)`;
   - daily: `baseRateMinor`;
   - hourly: `round(baseRateMinor × hoursPerDay)`.
-- Day pay uses the shared day multipliers from settings.
+- Day pay uses the shared day multipliers from settings. `BASE_PAY` is one regular day; `HOLIDAY_PREMIUM` is `dailyRate × (multiplier−1)`.
 - Overtime, night diff, late, and undertime are computed once from the same minute timeline.
-- `grossMinor = Σ day pay + adjustments (allowances/bonuses) − adjustments (deductions/loans)`.
-- Mandatory contributions are resolved from settings.
-- `taxableMinor = max(0, grossMinor − sss − philHealth − hdmf)`.
+- `grossMinor = Σ (base + premium + overtime + night diff) + allowances + bonuses`.
+- `attendanceDeductionsMinor = Σ late + undertime`.
+- `taxableGrossMinor = max(0, grossMinor − attendanceDeductionsMinor)`.
+- Mandatory contributions are resolved from settings, monthlyized from `taxableGrossMinor`.
 - Tax is computed **after** contributions.
-- `netMinor = grossMinor − sss − philHealth − hdmf − tax`.
+- `netMinor = max(0, grossMinor − attendanceDeductionsMinor − sss − philHealth − hdmf − tax − loans − other)`.
 - Round each line to the nearest centavo; sum rounded lines.
 - Never return negative net without a warning; clamp at zero and record the shortfall.
 
@@ -643,10 +644,12 @@ dailyRateMinor = 120_000         // ₱1,200.00
 hoursPerDay = 8; break = 60
 scheduled 08:00–17:00; actual 08:10–18:00
 late = 10 min; overtime = 60 min; perMinute = 250 minor
-grossDay = 120_000 + 18_750 − 2_500 = 136_250   // ₱1,362.50
+grossMinor = 120_000 + 18_750 = 138_750          // ₱1,387.50
+attendanceDeductions = 2_500
+net before statutory = 136_250                    // ₱1,362.50
 ```
 
-The prototype would produce three different numbers; the calculator must produce exactly this one.
+The prototype would produce three different numbers; the calculator must produce `grossMinor = 138750`, `late = 2500`, and `net before statutory = 136250`.
 
 **Verify:** table-driven tests for monthly/daily/hourly, partial period, zero attendance, OT, night diff, holiday, rounding, negative clamp. See `07_reference_fixes/server/tests/payroll.calculator.test.js`.
 

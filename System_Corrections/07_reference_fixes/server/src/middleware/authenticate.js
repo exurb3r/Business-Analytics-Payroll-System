@@ -24,7 +24,7 @@ export async function authenticate(req, res, next) {
     }
 
     const user = await User.findById(payload.sub)
-      .select('_id email role employeeId isActive tokenVersion');
+      .select('_id email role employeeId isActive tokenVersion mustChangePassword');
 
     if (!user || !user.isActive) {
       throw unauthorized('UNAUTHENTICATED', 'Account is inactive or missing');
@@ -39,6 +39,7 @@ export async function authenticate(req, res, next) {
       email: user.email,
       role: user.role,
       employeeId: user.employeeId ? user.employeeId.toString() : null,
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
 
     next();

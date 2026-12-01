@@ -1,4 +1,4 @@
-id,severity,area,location,defect,correction,guide
+﻿id,severity,area,location,defect,correction,old_patch_step
 P0-01,P0,Security,"routes/admin_routes/adminAuth.js:6","Public admin signup creates role 765; anyone can become admin","Remove or gate signup behind bootstrap secret/CLI; derive role server-side",B1.1
 P0-02,P0,Security,"server.js:16; routes/test.js","Unauthenticated /test/addData writes attendance and payroll","Move behind auth+role or delete",B1.4
 P0-03,P0,Security,"middleware/verifyJWT.js:11-13","JWT secret and decoded token logged every request","Remove secret logs",B1.2

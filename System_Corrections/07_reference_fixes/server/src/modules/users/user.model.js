@@ -25,7 +25,6 @@ const userSchema = new Schema(
     employeeId: {
       type: Schema.Types.ObjectId,
       ref: 'Employee',
-      default: null,
       unique: true,
       sparse: true,
     },
