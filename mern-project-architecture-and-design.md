@@ -3,6 +3,8 @@
 A payroll system built on a MERN stack using **pure JavaScript** (no TypeScript), **React + Vite** (no Next.js), **Express**, and **MongoDB (Mongoose)**.
 The UI is built from reusable components with plain React and CSS. No MUI, shadcn/ui, or other component libraries.
 
+**Package manager:** pnpm, with a workspace containing `client` and `server` (see section 7).
+
 **Two roles:** Admin (payroll/HR staff) and User (Employee).
 
 ---
@@ -274,7 +276,11 @@ payroll-system/
 │   └── PAYROLL-RULES.md             # Formulas: gross, deductions, net, rounding
 │
 ├── .gitignore
-├── package.json                     # Root scripts (run client + server together)
+├── .npmrc                           # pnpm settings (e.g. engine-strict)
+├── .nvmrc                           # Node version for everyone on the team
+├── package.json                     # Root scripts + "packageManager" field
+├── pnpm-lock.yaml                   # Single lockfile for the workspace (commit it)
+├── pnpm-workspace.yaml              # Lists client and server as workspace packages
 └── README.md
 ```
 
@@ -430,10 +436,92 @@ Use `401` for "not logged in" and `403` for "logged in but not allowed".
 - Validate every request body, query, and param (Zod, Joi, or express-validator) before it reaches the controller.
 - Never return `passwordHash`, bank details, or tokens in API responses unless the endpoint exists for that purpose.
 - Use plain CSS or CSS Modules for styling; no UI component library is required.
-- Add libraries only when the project needs them. Typical picks: `react-router-dom`, `axios`, `mongoose`, `jsonwebtoken`, `bcrypt`, `helmet`, `cors`, `express-rate-limit`, `cookie-parser`, one validation library, and a PDF library (e.g. `pdfkit`) for payslips.
+- Add libraries only when the project needs them. Typical picks: `react-router-dom`, `axios`, `mongoose`, `jsonwebtoken`, `bcrypt` (or `bcryptjs` to avoid native builds), `helmet`, `cors`, `express-rate-limit`, `cookie-parser`, one validation library, and a PDF library (e.g. `pdfkit`) for payslips.
 - Test the permission rules: each protected route needs a test for "no token" (401), "wrong role" (403), "allowed role" (200), and "employee requesting another employee's data" (404/403).
 - Unit test `payroll.calculator.js` heavily (partial periods, overtime, zero hours, rounding).
 - Keep `docs/ROLES.md` and `docs/PAYROLL-RULES.md` updated whenever rules change.
+
+---
+
+## 7. Tooling (pnpm workspace)
+
+The repo is a pnpm workspace: one install at the root, one lockfile, and each app keeps its own `package.json`.
+
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - client
+  - server
+```
+
+```json
+// package.json (root)
+{
+  "name": "payroll-system",
+  "private": true,
+  "packageManager": "pnpm@<your version>",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "pnpm --parallel -r dev",
+    "dev:client": "pnpm --filter client dev",
+    "dev:server": "pnpm --filter server dev",
+    "build": "pnpm --filter client build",
+    "start": "pnpm --filter server start",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "seed:admin": "pnpm --filter server seed:admin"
+  }
+}
+```
+
+```json
+// server/package.json (scripts)
+{
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed:admin": "node src/scripts/seed-admin.js",
+    "test": "vitest run"
+  }
+}
+```
+
+```json
+// client/package.json (scripts)
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
+  }
+}
+```
+
+### Everyday commands
+
+| Task | Command |
+|---|---|
+| Install everything | `pnpm install` |
+| Run client and server together | `pnpm dev` |
+| Add a package to the server | `pnpm --filter server add express mongoose` |
+| Add a dev dependency to the client | `pnpm --filter client add -D vite` |
+| Add a tool to the whole repo | `pnpm add -D -w eslint prettier` |
+| Run one app's script | `pnpm --filter server test` |
+| Create the first admin | `pnpm seed:admin` |
+| Remove a package | `pnpm --filter server remove <package>` |
+
+### Notes
+
+- **Commit `pnpm-lock.yaml`.** Never commit `node_modules`. Do not mix in `npm install` or `yarn`, which would create a second lockfile.
+- **Pin the pnpm version** with the `packageManager` field (use the version `pnpm -v` shows) and run `corepack enable` so everyone gets the same one.
+- **Native build scripts:** recent pnpm versions do not run dependency install scripts by default. If a package such as `bcrypt` or `esbuild` (used by Vite) needs one, run `pnpm approve-builds` once and commit the result. Using `bcryptjs` avoids this for password hashing.
+- **Strict dependencies:** pnpm only lets a package import what is listed in its own `package.json`. If something imports a package you never added, add it to the right app instead of hoisting.
+- **Environment variables:** keep `.env` files per app (`client/.env`, `server/.env`) and commit the `.env.example` files only.
+- **Deployment and CI:** use `pnpm install --frozen-lockfile` so builds fail if the lockfile is out of date.
+- The README should list the setup steps: `corepack enable`, `pnpm install`, copy `.env.example` files, `pnpm seed:admin`, `pnpm dev`.
 
 ---
 

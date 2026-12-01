@@ -1,72 +1,98 @@
-# System Corrections — Flow Consistency & Defect Remediation
+# System Corrections — Design-Doc-Aligned Rebuild Pack
 
-**Target:** `Business Analytics Prototype` (`Admin_Frontend` + `Backend_and_Database`)
+**Target:** re-development of the payroll system described in `../mern-project-architecture-and-design.md`
+**Reference implementation audited:** `Business Analytics Prototype` (`Admin_Frontend` + `Backend_and_Database`)
 **Snapshot audited:** 2026-12-01
-**Purpose:** Correct the broken and inconsistent flows in the existing payroll/attendance prototype, and provide an ordered, verifiable fix path.
+**Purpose:** prevent the prototype's defects from surviving into the React/MERN rebuild, and give the rebuild one set of contracts.
 
 ---
 
-## 1. What this folder is
+## 1. Read this first
 
-This is a **correction pack**, not a rewrite. It contains:
+The project is **not** patching the Vue prototype. It is rebuilding against the Design Doc:
+
+- **React + Vite** client (not Vue)
+- **Express + Mongoose** server with ES modules and `modules/<feature>/`
+- **String roles** `admin` / `user`
+- **`users` + `employees`** split
+- **Integer minor units** for money
+- **Pay periods → payroll runs → payslips**
+- **Attendance approval** workflow
+- **Audit log** for sensitive actions
+- **`/api`** endpoints and the `success/data/meta` envelope
+- **Retro/editorial** visual system (paper, teal, ink, vermilion)
+
+Start with `00_design_alignment.md`, then use `05_canonical_contracts.md` as the build contract.
+
+---
+
+## 2. What is in this folder
 
 | File | Use it for |
 |---|---|
-| `01_flow_audit.md` | Understanding how the system actually flows today, where the flows disagree, and the intended corrected flow |
-| `02_defect_register.md` | The full list of defects with severity, exact file/line, symptom, and fix reference |
-| `02_defect_register.csv` | The same register in spreadsheet form for task tracking |
-| `03_backend_fix_guide.md` | Step-by-step backend fixes with before/after code |
-| `04_frontend_fix_guide.md` | Step-by-step frontend fixes with before/after code |
-| `05_canonical_contracts.md` | The single source of truth: data model, API contract, payroll formula, role matrix |
-| `06_rollout_and_tests.md` | Execution order, migration, test cases, acceptance criteria, rollback |
-| `07_reference_fixes/` | Drop-in reference implementations of the highest-risk fixes (not auto-applied) |
-
-> Nothing in the prototype was modified. The reference files are templates to copy in during the rollout.
-
----
-
-## 2. Headline findings
-
-The prototype builds successfully (`npm run build` ✅) and every backend file passes `node --check` ✅. **The problems are runtime, data-integrity, and security problems — not syntax errors.** They are the kind a build will never catch.
-
-The five root causes behind almost every defect:
-
-1. **Three different daily-wage formulas.** Attendance uses `basicPay / workingDays.length`, payroll uses `basicPay / 22`, and the math module uses a 365-day formula. The same employee can show three different daily wages in one day.
-2. **Two competing attendance stores.** `EmployeeDailyLog` (embedded array, used by payroll) and `SystemDailyLog` (used by dashboard/attendance) are written separately with no transaction. They can disagree forever after one failed write.
-3. **Payroll double-counts and uses the wrong base.** Gross pay is `monthlyBasicPay − deductions + additions` instead of earned days. Overtime is added to `daywage` and again as `overtimePay`; holiday `daywage` (already multiplied) is added on top of the full monthly salary.
-4. **The end-to-end admin flow is broken at three specific points.** Add/Edit employee redirect to a route name that does not exist; `/` renders an empty shell; the payroll detail month is double-encoded and always returns 404.
-5. **Security is inverted.** Admin signup is public (anyone can become admin), the test-data write endpoint is unauthenticated (anyone can create payroll), the JWT secret is printed to the console on every request, and two endpoints return bcrypt password hashes.
+| `00_design_alignment.md` | **Read first.** Authority order, every design-doc decision, what was superseded from the first draft, rebuild strategy |
+| `01_flow_audit.md` | How the prototype actually flows today, why it cannot be patched into the target, and the target flows |
+| `02_defect_register.md` | Full defect evidence with severity, exact file/line, and how the rebuild prevents each one |
+| `02_defect_register.csv` | Spreadsheet version for task tracking |
+| `03_backend_rebuild_guide.md` | Step-by-step **server** build: scaffold, auth, users, employees, attendance, payroll, payslips, audit |
+| `04_frontend_rebuild_guide.md` | Step-by-step **client** build: React scaffold, tokens, auth guards, admin/employee features |
+| `05_canonical_contracts.md` | Single source of truth: schema, endpoints, envelopes, role matrix, payroll rules, env vars |
+| `06_rollout_and_tests.md` | Vertical-slice order, migration, test matrix, acceptance, rollback, CI |
+| `07_reference_fixes/` | Drop-in reference code for the highest-risk pieces (contracts, calculator, guards, models, UI primitives) |
+| `archive/` | The first draft's prototype-patch guides. **Reference only — do not execute for the rebuild.** |
 
 ---
 
-## 3. Top blockers — fix these first
+## 3. Headline findings
 
-| # | Blocker | Where | Fix guide |
+The prototype builds successfully (`vite build` ✅) and every backend file passes `node --check` ✅. **The problems are runtime, data-integrity, and security problems — and a fundamental architecture mismatch with the Design Doc.**
+
+The seven root causes:
+
+1. **The frontend is the wrong stack.** The Design Doc requires React; the prototype is Vue. Component/state/router work cannot be reused.
+2. **The auth model is the wrong shape.** The prototype stores login credentials on `Employees`; the Design Doc separates `users` (login/role) from `employees` (HR/pay). Roles are magic numbers (`765/777/999`) instead of `admin/user`.
+3. **Money is inconsistent.** Three daily-rate formulas, float arithmetic, overtime/holiday double-counting, full-month pay for partial months, and tax before contributions.
+4. **Attendance has two sources of truth.** `EmployeeDailyLog` and `SystemDailyLog` are written separately with no transaction. The Design Doc requires one `attendance` collection with an approval workflow.
+5. **Payroll has no lifecycle.** There are per-employee monthly rows, but no pay periods, runs, approval, locking, or immutable payslip snapshots.
+6. **Security is inverted.** Admin signup is public, `/test` writes payroll anonymously, the JWT secret is logged, and APIs return bcrypt hashes.
+7. **The admin flow is broken at specific points.** Add/Edit redirect to a non-existent route, `/` renders an empty shell, payroll detail double-encodes the month, and expired sessions produce blank screens.
+
+---
+
+## 4. Top blockers — fix by construction
+
+| # | Blocker | Prototype evidence | Rebuild rule |
 |---|---|---|---|
-| 1 | Public admin registration | `routes/admin_routes/adminAuth.js:6` | `03` Step B1.1 |
-| 2 | Unauthenticated payroll/attendance writes | `server.js:16`, `routes/test.js` | `03` Step B1.4 |
-| 3 | JWT secret logged every request | `middleware/verifyJWT.js:11` | `03` Step B1.2 |
-| 4 | Password hashes returned by APIs | `employeesController.js:5`, `addEmployeeController.js:126` | `03` Step B2.3 |
-| 5 | Add/Edit redirect to non-existent route `"Employees"` | `AddEmployee.vue:84`, `EditEmployee.vue:141` | `04` Step F4.2 |
-| 6 | `/` renders blank layout | `router/index.js:29-46` | `04` Step F1.2 |
-| 7 | Payroll detail month is double-encoded → 404 | `Middlepage.vue:82`, `PayrollView.vue:35` | `04` Step F5.2 |
-| 8 | Inconsistent daily rate / payroll math | `math/dailywageCalcu.js`, `payrollController.js:46`, `attendanceController.js:46` | `03` Step B4 |
-| 9 | Dual attendance write with no transaction | `addDataController.js:163-191` | `03` Step B5.2 |
-| 10 | Token expiry produces empty screens (no global 401 handling) | all `fetch()` calls | `04` Step F0/F1 |
+| 1 | Public admin registration | `adminAuth.js:6` | Seed admin only; no `/signup`; role never read from body |
+| 2 | Unauthenticated payroll/attendance writes | `server.js:16`, `routes/test.js` | No test-write route; every mutation authenticated + authorized |
+| 3 | JWT secret logged every request | `verifyJWT.js:11` | Log request id + error name only; validate secrets at boot |
+| 4 | Password hashes returned | `employeesController.js:5`, `addEmployeeController.js:126` | DTOs + `select:false`; bank fields masked |
+| 5 | Wrong frontend stack | `Admin_Frontend` (Vue) | Build `client/` in React per Design Doc |
+| 6 | Login and HR data coupled | `models/admin_models/Employee.js` | `users` + `employees` with `userId` |
+| 7 | Numeric magic roles | `middleware/role.js` | `ROLES.ADMIN` / `ROLES.USER` string constants |
+| 8 | Inconsistent payroll math | `math/dailywageCalcu.js`, `payrollController.js:46`, `attendanceController.js:47` | One pure calculator, integer minor units |
+| 9 | Dual attendance write | `addDataController.js:163-191` | One `attendance` collection + unique `(employeeId, dateKey)` |
+| 10 | No payroll lifecycle | `EmployeePayrollLog` | `payPeriods` → `payrollRuns` → immutable `payslips` |
+| 11 | No audit trail | none | `auditLogs` written transactionally for sensitive actions |
+| 12 | Broken admin navigation | `AddEmployee.vue:84`, `EditEmployee.vue:141`, `router/index.js:29-46` | Route constants + 404 + redirect + route tests |
+| 13 | Payroll detail 404 | `Middlepage.vue:82`, `PayrollView.vue:35` | Use `runId`/`payslipId` params, never pre-encode labels |
+| 14 | Blank screens on expiry | all `fetch()` calls | API interceptor + session-expired screen |
+| 15 | Mock pages look live | Reports/Settings/Notifications | Wire to API or label demo-only; no fake success |
 
 ---
 
-## 4. How to use this pack
+## 5. How to use this pack
 
-1. Read `01_flow_audit.md` to agree on the **target flow** before changing code.
-2. Freeze scope with `02_defect_register.csv` (filter by `P0`, then `P1`).
-3. Apply fixes in the order of `06_rollout_and_tests.md`. Do not start with the UI.
+1. Read `00_design_alignment.md` and `05_canonical_contracts.md` with the Design Doc open.
+2. Freeze scope with `02_defect_register.csv` (filter `P0`, then `P1`).
+3. Build in the order of `06_rollout_and_tests.md`; do not start with UI polish.
 4. For every step, run the listed verification command and record the result.
-5. Copy reference files from `07_reference_fixes/` only after reading their header comment; they assume the contracts in `05`.
+5. Copy from `07_reference_fixes/` only after reading the file header; the code assumes the contracts in `05`.
+6. Do not execute `archive/` guides on the new codebase.
 
 ---
 
-## 5. Severity legend
+## 6. Severity legend
 
 | Level | Meaning | Rule |
 |---|---|---|
@@ -77,8 +103,9 @@ The five root causes behind almost every defect:
 
 ---
 
-## 6. Important scope notes
+## 7. Scope notes
 
-- The **employee-facing frontend is absent** from the working tree (`User_Frontend` is deleted in the working tree but still in git `HEAD`). Employee auth exists in the backend (`/employees/auth/login`) but no employee UI consumes it. This pack documents the admin flow and defines the employee contract; restoring `User_Frontend` is a separate decision.
-- The **reports, settings, notifications, and calendar pages are static mockups**. They are not defects in isolation, but they are misleading because they look live. The guide either wires them to real endpoints or marks them explicitly as demo-only.
-- No runtime test was executed because the backend needs a local MongoDB. All findings are from source inspection plus a successful production build and a full `node --check` pass.
+- **MVP only:** auth, users, employees, attendance, payroll runs, payslips, audit. Leave, loans, advanced OT, reports/exports, 13th month, and email are later.
+- **Employee UI is in scope.** The prototype's `User_Frontend` is absent, but the Design Doc requires an employee dashboard, own attendance, and own payslips.
+- **No runtime test of the prototype was executed** because it needs a local MongoDB. Findings are from source inspection plus a successful production build and a full `node --check` pass.
+- **No code in the prototype was modified.** The reference files are templates for the rebuild.

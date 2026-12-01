@@ -1,0 +1,81 @@
+id,severity,area,location,defect,correction,guide
+P0-01,P0,Security,"routes/admin_routes/adminAuth.js:6","Public admin signup creates role 765; anyone can become admin","Remove or gate signup behind bootstrap secret/CLI; derive role server-side",B1.1
+P0-02,P0,Security,"server.js:16; routes/test.js","Unauthenticated /test/addData writes attendance and payroll","Move behind auth+role or delete",B1.4
+P0-03,P0,Security,"middleware/verifyJWT.js:11-13","JWT secret and decoded token logged every request","Remove secret logs",B1.2
+P0-04,P0,Security,"middleware/verifyJWT.js:4-8","Bearer scheme not validated","Regex parse; return 401",B1.2
+P0-05,P0,Security,"employeesController.js:5-6; addEmployeeController.js:57,111,132","APIs return bcrypt password hashes","Projection/DTO excluding password",B2.3
+P0-06,P0,Frontend,"AddEmployee.vue:84","Redirect to non-existent route name Employees","Use real route name employees",F4.2
+P0-07,P0,Frontend,"EditEmployee.vue:141","Redirect to non-existent route name Employees","Same fix",F4.2
+P0-08,P0,Frontend,"router/index.js:29-46","Root path renders empty layout; no 404","Redirect / to /dashboard; catch-all",F1.2
+P0-09,P0,Payroll,"Middlepage.vue:82; PayrollView.vue:35","Double-encoded month -> detail always 404","Remove encodeURIComponent; use YYYY-MM key",F5.2
+P0-10,P0,Money,"dailywageCalcu.js:1-5; payrollController.js:46; attendanceController.js:45-48","Three different daily-rate formulas","Single payroll engine",B4
+P0-11,P0,Money,"addDataController.js:104-118,154-160; payrollController.js:66-97","OT and holiday pay double counted","Compute day/period pay once",B4
+P0-12,P0,Data,"addDataController.js:163-191","Dual attendance writes without transaction","Single AttendanceLog + transaction",B5
+P0-13,P0,Payroll,"payrollController.js:97","Gross uses full monthly salary regardless of days worked","Gross = sum of earned day pay",B4
+P0-14,P0,Tax,"payrollController.js:107-110; governmentCalculations.js:17-33","Tax before contributions; no PhilHealth/HDMF caps","Taxable = gross - contributions; clamp",B4
+P0-15,P0,Security,"Backend_and_Database/.env:2-3","Access and refresh secrets identical; refresh unused","Two independent secrets; rotate",B1.3
+P0-16,P0,Session,"all fetch calls","No global 401/403 handling; blank screens","API client + auth store",F0/F1
+P1-01,P1,Validation,"addEmployeeController.js:26 vs Employee.js:43-50","Controller/schema required fields disagree -> 500","Align required lists",B2.1
+P1-02,P1,Validation,"addEmployeeController.js:26; addDataController.js:85-87,96-99","Empty workingDays crashes attendance","Require >=1; guard array",B2.1/B4
+P1-03,P1,Time,"attendanceController.js:10-23","UTC/local date mixed in filters","Store/query dateKey string",B3.1/B6.1
+P1-04,P1,Dashboard,"dashboardController.js:45-59","No-log employees never counted absent","Expected minus present",B6.2
+P1-05,P1,Dashboard,"DashboardCharts.vue:43-49; dashboardController.js:53-58","Donut double counts present+late+OT+UT","Partition slices",B6.2/F6.2
+P1-06,P1,Status,"Dashboard.vue:195-200; Attendance.vue:53-60","Different status precedence across pages","Single deriveStatus helper",B6.3/F6.3
+P1-07,P1,Night diff,"attendanceController.js:58-60","Uses employee.nightWorker not in schema","Compute 22:00-06:00 overlap",B4
+P1-08,P1,Payroll,"getListofPayrolls.js:10","Sort by month display string","Sort by YYYY-MM periodKey",B3.2
+P1-09,P1,Payroll,"Middlepage.vue:12-17; EmployeesList.vue:102-112","Name/rate trusted from URL query","Fetch employee by id",F5.1
+P1-10,P1,Search,"EmployeesList.vue:48-57","Missing email/position throws","Optional chaining",F3
+P1-11,P1,Empty state,"getListofPayrolls.js:12-16","No records returns 404 shown as error","Return 200 []",B6.4
+P1-12,P1,Payroll UI,"PayrollView.vue:63-93","Client recomputes totals, duplicating backend math","Render server totals",F5.3
+P1-13,P1,Absence,"addDataController.js:38","Missing timeOut treated as present/full pay","Policy validation",B5.1
+P1-14,P1,Break,"addDataController.js:60-64","Break overrun double-deducts against OT","Net worked minutes once",B4
+P1-15,P1,Overnight,"addDataController.js:28-36","Night shifts unsupported","Minute engine with rollover",B4
+P1-16,P1,Performance,"attendanceController.js:27-29","N+1 employee queries","populate or $lookup",B6.1
+P1-17,P1,Duplicate,"EmployeeDailyLog.js:47-53; addDataController.js:121-138","Embedded array + racy duplicate scan","One doc per employee-day + unique index",B3.1
+P1-18,P1,Duplicate,"EmployeePayrollLog.js:64-89; payrollController.js:127-154","No unique employee+month index","Unique compound index + upsert",B3.2
+P1-19,P1,Notifications,"models/admin_models/Notifications.js; useNotifications.js","Model unused; UI in-memory mock","Add endpoints or label demo",B7/F8
+P1-20,P1,Reports,"Reports.vue:19-40,130-143","Entire page hardcoded and looks live","Wire API or demo banner",F8
+P1-21,P1,Settings,"Settings.vue:39-74","Fake save/password/backup","Implement or disable",F8
+P1-22,P1,Calendar,"Calendar.vue:103-126; system_data/holidays.js; data/data.json","Three holiday sources diverge","One backend calendar endpoint",B7/F8
+P1-23,P1,Test data,"TestData.vue; SideBar.vue:72-75","Test write UI exposed as normal menu","Manual entry behind auth/flag",F7
+P1-24,P1,Seeder,"seeder.js:95,100-105","Random employeeId; fake payroll math","Resolve real employee; use engine",B8
+P1-25,P1,Auth dead code,"src/utils/auth.js:1","Imports missing stores/auth; unused","Delete or implement store",F1.1
+P1-26,P1,Validation,"Employee.js:26-30; controllers","Emails not normalized; duplicate accounts","lowercase+trim+unique",B2.2
+P1-27,P1,Validation,"addDataController.js:10; TestData.vue:178-186","Positional array body","Named JSON object + schema",B5.1
+P2-01,P2,Config,"9 frontend files","Hardcoded localhost API base","VITE_API_BASE_URL + client",F0
+P2-02,P2,Config,"config/corsOptions.js:2-7","Hardcoded origins","CORS_ORIGINS env",B1.5
+P2-03,P2,Server,"server.js:19-24","No retry/health/graceful shutdown/error handler","Bootstrap function",B10
+P2-04,P2,Errors,"all controllers","Ad-hoc error shapes; internals leak","AppError + central handler",B2.4
+P2-05,P2,Auth,"middleware/role.js:1; models","Magic numeric roles, no enum","Shared ROLES + enum",B1.6
+P2-06,P2,Auth,"employee.js; employee auth controller","No employee-protected routes","verifyJWT + permit on employee routes",B1.6
+P2-07,P2,Auth,"routes/*","No rate limit/helmet/body cap","Add middleware",B1.7
+P2-08,P2,Auth,"authController.js:16-20","Inconsistent token TTLs; no refresh","One policy + refresh rotation",B1.3
+P2-09,P2,Logging,"middleware/logEvents.js:8,22","HH::mm:ss typo; module unused","pino/morgan or fix+wire",B10
+P2-10,P2,Model,"EmployeePayrollLog.js:37-49","Unused required sub-schema fields","Remove or use period boundaries",B3.2
+P2-11,P2,Model,"Employee.js","No workingDays validator/active/hours","Add validators and fields",B3.3
+P2-12,P2,Aggregate,"EmployeeDailyLog array","Unbounded array growth/contention","Per-day documents",B3.1
+P2-13,P2,Frontend,"src/style.css:1-4","Tailwind v4 and v3 directives mixed","One Tailwind major",F9.1
+P2-14,P2,Frontend,"Login.vue:1; SideBar.vue:1; Reports.vue:1; Settings.vue:1","lang=ts without TS tooling","Add TS or use js",F9.2
+P2-15,P2,Frontend,"TopBar.vue:1","Leading markdown fence in SFC","Delete fence",F9.2
+P2-16,P2,Frontend,"SignUp.vue:1,151","Broken markup; dead endpoint","Delete or rebuild",F9.3
+P2-17,P2,Dead files,"StatCard.vue; withHoldingTax.js; routes/system.js; data/data.json; utils/auth.js","Empty/broken/unused modules","Delete or implement",F9.3
+P2-18,P2,Perf,"Admin_Frontend/package.json","Three chart libs; 889 kB chunk","Remove unused; lazy load",F9.4
+P2-19,P2,Consistency,"Dashboard.vue; DashboardCharts.vue","Duplicate dashboard fetches","Fetch once",F6.1
+P2-20,P2,A11y,"Dashboard.vue:18; modals","Clickable divs; no Escape/focus trap","Buttons + shared Modal",F9.5
+P2-21,P2,UX,"EmployeesList.vue","No pagination","Server-side pagination",F3
+P2-22,P2,Build,"main.js:5","All views eager-loaded","Route-level imports",F1.2
+P2-23,P2,Tests,"repo root","No tests; test script fails","Unit + integration tests",06
+P2-24,P2,Docs,"Admin_Frontend/README.md","Default Vue template README","Write project README",06
+P2-25,P2,Design,"mern doc vs UI","Documented retro design not applied","Align tokens or doc",06
+P3-01,P3,A11y,"all modals","No dialog semantics/Escape/focus restore","Shared Modal.vue",04
+P3-02,P3,A11y,"emoji icons","Inconsistent rendering","Use lucide icons",04
+P3-03,P3,UX,"index.html:6","Title Admin; no branding","Set title/favicon",04
+P3-04,P3,UX,"PayrollView.vue","No back link/context on cold open","Breadcrumb + fetch",04
+P3-05,P3,Money,"multiple formatMoney","Inconsistent locale/decimals","One formatCurrency",04
+P3-06,P3,Money,"payroll engine","Unrounded intermediate values","Round once",03
+P3-07,P3,Dates,"PayrollView.vue:35","Month label from URL","Use periodKey",04
+P3-08,P3,Code,"dailywageCalcu.js:7-27","Dead string lookup branch","Remove",03
+P3-09,P3,Code,"holidays booleans","Coarse boolean day types","Store dayType enum",03
+P3-10,P3,Data,"system_data/holidays.js","Only 2026-2027 holidays","Config + annual import",03
+P3-11,P3,Ops,".env DATABASE_URI","No prod URI strategy/env validation","Validate env at boot",03
+P3-12,P3,Ops,"repo","No CI/Docker","Add CI + Dockerfile",06
