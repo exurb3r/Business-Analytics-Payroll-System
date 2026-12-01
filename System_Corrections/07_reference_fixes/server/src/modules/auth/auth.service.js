@@ -110,6 +110,10 @@ export async function refresh(refreshToken) {
     throw unauthorized('TOKEN_REVOKED', 'Session has been revoked');
   }
 
+  // Rotate the refresh token: the old refresh token becomes invalid immediately.
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+  await User.updateOne({ _id: user._id }, { $set: { tokenVersion: user.tokenVersion } });
+
   return { user: await toSafeUser(user), tokens: signTokens(user) };
 }
 

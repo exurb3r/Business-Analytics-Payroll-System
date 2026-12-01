@@ -11,7 +11,7 @@
     "dev:client": "pnpm --filter client dev",
     "dev:server": "pnpm --filter server dev",
     "build": "pnpm --filter client build",
-    "test": "pnpm --filter server test && pnpm --filter client test -- --run",
+    "test": "pnpm --filter server test && pnpm --filter client test",
     "check": "pnpm --filter server check",
     "seed:admin": "pnpm --filter server seed:admin",
     "seed:settings": "pnpm --filter server seed:settings"

@@ -21,7 +21,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
 
 ## Tasks
 
-- [ ] **PS-101 — `users` model**
+- [x] **PS-101 — `users` model**
   Build: login/role document with no HR data.
   Files: `server/src/modules/users/user.model.js`,
   `server/tests/unit/user.model.test.js`.
@@ -32,7 +32,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: unit tests: email is lowercased; `User.findOne()` without `select('+passwordHash')`
   does not return the hash; enum rejects `'superadmin'`.
 
-- [ ] **PS-102 — Password, token, and cookie helpers**
+- [x] **PS-102 — Password, token, and cookie helpers**
   Build: all credential mechanics in one place.
   Files: `server/src/modules/auth/auth.password.js`, `auth.tokens.js`, `auth.cookies.js`.
   Rules: `hashPassword` / `verifyPassword` use `bcryptjs` with `env.bcryptRounds`.
@@ -44,7 +44,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: unit tests: hash/verify round-trip; access token rejected by `verifyRefresh`; expired
   token yields `TOKEN_EXPIRED`; cookie flags are set (inspect `res.cookie` calls).
 
-- [ ] **PS-103 — `authenticate` and `authorize` middleware**
+- [x] **PS-103 — `authenticate` and `authorize` middleware**
   Build: who are you, and are you allowed.
   Files: `server/src/middleware/authenticate.js`,
   `server/tests/unit/authenticate.test.js`.
@@ -58,7 +58,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: unit tests with a mocked `User`/`Employee`: no token 401, wrong type 401, inactive
   401, revoked 401, employeeId resolved from the DB, wrong role 403.
 
-- [ ] **PS-104 — `employees` model (schema only)**
+- [x] **PS-104 — `employees` model (schema only)**
   Build: the HR document, so identity can resolve `employeeId`. Endpoints come in phase 03.
   Files: `server/src/modules/employees/employee.model.js`,
   `server/tests/unit/employee.model.test.js`.
@@ -71,7 +71,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: unit tests: empty `workDays` fails validation; `baseRateMinor` float fails; `bank` is
   absent from a normal query/toJSON; duplicate `employeeNo` raises `11000`.
 
-- [ ] **PS-105 — Auth service**
+- [x] **PS-105 — Auth service**
   Build: login, refresh, logout, change password.
   Files: `server/src/modules/auth/auth.service.js`,
   `server/tests/unit/auth.service.test.js`.
@@ -86,7 +86,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: unit/integration tests: generic 401; inactive 401; refresh rotates and old refresh is
   rejected; logout invalidates; change password rejects a wrong current password.
 
-- [ ] **PS-106 — Auth controller, routes, and rate limits**
+- [x] **PS-106 — Auth controller, routes, and rate limits**
   Build: the three auth endpoints plus per-route limits.
   Files: `server/src/modules/auth/auth.controller.js`, `auth.routes.js`,
   `auth.validation.js`, mounted in `app.js`.
@@ -99,7 +99,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: Supertest: login 200 + `set-cookie` has `HttpOnly`; bad password 401
   `INVALID_CREDENTIALS`; refresh without cookie 401; signup 404.
 
-- [ ] **PS-107 — Users admin module and last-admin guard**
+- [x] **PS-107 — Users admin module and last-admin guard**
   Build: account lifecycle without privilege escalation.
   Files: `server/src/modules/users/user.service.js`, `user.controller.js`,
   `user.routes.js`, `user.validation.js`, `user.dto.js`.
@@ -114,7 +114,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: integration tests: admin creates an account; employee gets 403 on every
   `/api/users*`; duplicate email 409; last admin 409; response has no `passwordHash`.
 
-- [ ] **PS-108 — Current-user endpoints**
+- [x] **PS-108 — Current-user endpoints**
   Build: session restore, self profile, password change.
   Files: extend `server/src/modules/users/user.controller.js`, `user.routes.js`,
   `user.service.js`.
@@ -127,7 +127,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: `/me` works after login and after refresh; cross-user access is impossible (no `:id`);
   password change requires the current password and revokes the session.
 
-- [ ] **PS-109 — Seed the first admin**
+- [x] **PS-109 — Seed the first admin**
   Build: the only way an admin is created outside the API.
   Files: `server/src/scripts/seed-admin.js`, `server/tests/unit/seedAdmin.test.js`.
   Rules: require `ADMIN_EMAIL` and `ADMIN_PASSWORD`; refuse when any admin exists unless
@@ -137,7 +137,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: run once → creates; run again → refuses with a clear message; `--force` creates a
   second admin only when the flag is present; login with the seeded credentials works.
 
-- [ ] **PS-110 — Client auth context, guards, and route wiring**
+- [x] **PS-110 — Client auth context, guards, and route wiring**
   Build: session restore and route protection in React.
   Files: `client/src/features/auth/context/AuthContext.jsx`,
   `client/src/features/auth/hooks/useAuth.js`, `usePermission.js`,
@@ -152,7 +152,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: React Testing Library: anonymous admin route → login redirect with `next`; `user` on
   an admin route → 403 page; must-change-password user → change-password redirect.
 
-- [ ] **PS-111 — Login and change-password pages**
+- [x] **PS-111 — Login and change-password pages**
   Build: the two auth screens in the editorial style.
   Files: `client/src/features/auth/pages/LoginPage.jsx`, `ChangePasswordPage.jsx`,
   `client/src/features/auth/components/LoginForm.jsx`, `ChangePasswordForm.jsx`,
@@ -165,7 +165,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   Verify: component tests for inline error, disabled-while-loading, and `next` round-trip;
   manual: refresh stays logged in; logout returns to login.
 
-- [ ] **PS-112 — Auth and permission contract tests**
+- [x] **PS-112 — Auth and permission contract tests**
   Build: the matrix that proves P1.
   Files: `server/tests/integration/auth.test.js`, `users.test.js`,
   `permissions.auth.test.js`.
@@ -174,7 +174,7 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
   last admin 409, and no `passwordHash` in any response.
   Verify: `pnpm --filter server test -- auth users` → all green.
 
-- [ ] **PS-113 — Roles documentation**
+- [x] **PS-113 — Roles documentation**
   Build: `docs/ROLES.md` from `05` §3 with a “how enforced” column (route, service, client).
   Files: `Payroll_System/docs/ROLES.md`.
   Rules: keep it short; the permission matrix must match code. Add a note that client guards are
@@ -186,14 +186,14 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
 
 ## Exit gate
 
-- [ ] Seeded admin can log in; first login forces a password change.
-- [ ] Employee account can log in and only sees employee routes.
-- [ ] No public signup route; `POST /api/auth/signup` → 404.
-- [ ] Cookies are httpOnly; no token in `localStorage` or response bodies.
-- [ ] Refresh rotates; logout invalidates; deactivated user cannot log in.
-- [ ] Last active admin cannot be demoted or deactivated.
-- [ ] `/api/users*` returns 401/403/200/201 correctly and never returns `passwordHash`.
-- [ ] Client guards redirect anonymous users with `next` and render 403 for wrong roles.
+- [x] Seeded admin can log in; first login forces a password change.
+- [x] Employee account can log in and only sees employee routes.
+- [x] No public signup route; `POST /api/auth/signup` → 404.
+- [x] Cookies are httpOnly; no token in `localStorage` or response bodies.
+- [x] Refresh rotates; logout invalidates; deactivated user cannot log in.
+- [x] Last active admin cannot be demoted or deactivated.
+- [x] `/api/users*` returns 401/403/200/201 correctly and never returns `passwordHash`.
+- [x] Client guards redirect anonymous users with `next` and render 403 for wrong roles.
 
 ## Defects prevented by construction
 
@@ -207,3 +207,37 @@ The last admin cannot be demoted or deactivated. No token is written to `localSt
 | P2-05 numeric roles | Frozen string role constants |
 | P2-08 inconsistent TTLs | One policy: 15m access / 7d refresh |
 | P2-06 unguarded employee routes | `authorize` on every admin router |
+
+---
+
+## P1 completion record — 2026-12-01
+
+**Result:** complete. All 13 tasks implemented and verified.
+
+| Check | Result |
+|---|---|
+| `pnpm check` | PASS — 41 server files |
+| `pnpm --filter server test` | PASS — 84 tests in 18 files (53 new in P1) |
+| `pnpm --filter client test` | PASS — 20 tests in 8 files (6 new in P1) |
+| `pnpm --filter client build` | PASS — 341.41 kB JS / 9.10 kB CSS |
+| Seed live run | PASS — created, refused on re-run, `--force` added a second admin |
+| Seeded login | PASS — 200 with `ba_access`/`ba_refresh`; `/users/me` restored the session |
+| Role matrix | PASS — 401/403/200/201 covered for `/api/users*` |
+
+**Notes and deviations**
+
+- PS-105: refresh rotation increments `tokenVersion`, so the presented refresh token is rejected
+  on replay. This is the mechanism that makes rotation testable without a refresh-token table.
+- PS-107: added `modules/audit/auditLog.model.js` and `audit.service.js` so role/status changes
+  write the required audit rows. The model is append-only.
+- PS-108: `PATCH /api/users/me` uses a strict empty schema. Any field is a `422`; profile contact
+  fields stay on `employees` and arrive in phase 03.
+- PS-111: the server revokes cookies on password change, so the page re-authenticates with the
+  new password before navigating to `next`/`/dashboard`. If that login fails, it falls back to
+  `/login?changed=1`.
+- P1 integration tests use a standalone `MongoMemoryServer`; the lazy `MongoMemoryReplSet`
+  helper remains for transaction suites from P5.
+- Rate-limit thresholds are implemented but not exercised by the contract suite.
+- No browser screenshot was taken. The login screen has component tests; change-password is
+  covered by the server integration test and the production build, not by a manual visual review.
+- CI was not executed on GitHub; the same commands passed locally.

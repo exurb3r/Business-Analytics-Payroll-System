@@ -1,0 +1,26 @@
+export const ROUTES = Object.freeze({
+  home: '/',
+  login: '/login',
+  changePassword: '/change-password',
+  dashboard: '/dashboard',
+  profile: '/profile',
+  attendance: '/attendance',
+  payslips: '/payslips',
+  payslipDetails: (id) => `/payslips/${id}`,
+  unauthorized: '/unauthorized',
+  sessionExpired: '/session-expired',
+
+  admin: Object.freeze({
+    dashboard: '/admin/dashboard',
+    users: '/admin/users',
+    employees: '/admin/employees',
+    employeeNew: '/admin/employees/new',
+    employeeDetails: (id) => `/admin/employees/${id}`,
+    attendance: '/admin/attendance',
+    payroll: '/admin/payroll',
+    runDetails: (runId) => `/admin/payroll/${runId}`,
+    payslips: '/admin/payslips',
+    settings: '/admin/settings',
+    audit: '/admin/audit',
+  }),
+});

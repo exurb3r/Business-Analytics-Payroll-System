@@ -322,6 +322,7 @@ Rules:
 - Never accept `role` from an employee/self-service payload.
 - Guard the **last active admin**: cannot demote or deactivate the final one.
 - New accounts get `mustChangePassword: true` unless the admin explicitly sets a temporary password flow.
+- `POST /api/users` never accepts `employeeId`; create the employee with `userId` to link the account.
 - `GET /api/users/me` returns `{ id, email, role, employeeId, mustChangePassword }`; `employeeId` is resolved from `employees.userId`, not stored on `users`; no hash.
 
 ### B3.4 Seed the first admin

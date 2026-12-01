@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P0 — Foundation
-**Next task:** `PS-001` — Workspace root and repository hygiene
+**Current phase:** P2 — Employees
+**Next task:** `PS-201` — Employee DTO and service
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -14,8 +14,8 @@ log. Task-level checkboxes live in the phase files.
 
 | Phase | File | State | Gate passed | Notes |
 |---|---|---|---|---|
-| **P0** | `01_FOUNDATION.md` | Not started | — | |
-| **P1** | `02_AUTH_AND_USERS.md` | Not started | — | |
+| **P0** | `01_FOUNDATION.md` | Done | 2026-12-01 | 15/15 tasks; 45 tests; live health/404 |
+| **P1** | `02_AUTH_AND_USERS.md` | Done | 2026-12-01 | 13/13 tasks; 53 server + 6 client tests; seeded login live |
 | **P2** | `03_EMPLOYEES.md` | Not started | — | |
 | **P3** | `04_ATTENDANCE.md` | Not started | — | |
 | **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Not started | — | |
@@ -34,10 +34,11 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-001`.
-- Branch: `rebuild/payroll-system`.
-- Environment: local MongoDB replica set (`docker compose up -d`) or an equivalent.
-- Last green command: none yet.
+- Working task: `PS-201` — Employee DTO and service.
+- Branch: `master` (no rebuild branch created).
+- Environment: local MongoDB. P1 tests use an in-memory standalone server; the seed smoke used
+  a disposable `payroll_p1_seed` database, since dropped.
+- Last green command: `pnpm check && pnpm test && pnpm build` → exit 0 (2026-12-01).
 
 Update this section at the start and end of every work session.
 
@@ -72,6 +73,11 @@ These are already decided; do not re-litigate without a written reason.
 | D-7 | bcryptjs instead of native bcrypt | `01_FOUNDATION.md` PS-002 |
 | D-8 | Salary edits apply immediately; future-dated rates are rejected until a rate-history table exists | `03_EMPLOYEES.md` PS-201 |
 | D-9 | Payroll lock is wired into attendance in `PS-508`, after the run model exists | `04_ATTENDANCE.md` header |
+| D-10 | P0 tests run without MongoDB; `tests/setup/mongo.js` starts a replica set only for transaction suites | `01_FOUNDATION.md` PS-004 |
+| D-11 | pnpm 12 build scripts: esbuild allowed, `mongodb-memory-server` explicitly ignored until needed | `pnpm-workspace.yaml` |
+| D-12 | P0 live smoke used the existing standalone Mongo; compose `rs0` is required from P5 | `README.md` |
+| D-13 | P1 integration tests use standalone `MongoMemoryServer`; ReplSet is reserved for transaction suites | `02_AUTH_AND_USERS.md` PS-112 |
+| D-14 | Password change revokes the session; the client re-authenticates with the new password before continuing | `02_AUTH_AND_USERS.md` PS-111 |
 
 New decisions go here with an ID, date, reason, and the file updated. If a decision changes a
 contract, update `../../System_Corrections/05_canonical_contracts.md` too.
@@ -84,7 +90,36 @@ One row per verified task or gate. Never check a task without a row here.
 
 | Date | Task / gate | Command or check | Result | Notes |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 2026-12-01 | PS-001 | `pnpm install` | PASS | one lockfile; esbuild approved |
+| 2026-12-01 | PS-002 | `pnpm --filter server check` | PASS | 23 files |
+| 2026-12-01 | PS-003 | live boot + missing-secret check | PASS | connected; clear fail-fast |
+| 2026-12-01 | PS-004 | `pnpm --filter server test` | PASS | 19 unit tests |
+| 2026-12-01 | PS-005 | contract tests | PASS | envelope, 404, origin, validation |
+| 2026-12-01 | PS-006 | live server | PASS | health 200; 404 envelope; stopped cleanly |
+| 2026-12-01 | PS-007 | contract suite | PASS | 31 server tests total |
+| 2026-12-01 | PS-008 | `pnpm --filter client build` | PASS | Vite 6.4.6 |
+| 2026-12-01 | PS-009 | build + placeholder pages | PASS | tokens and global CSS loaded |
+| 2026-12-01 | PS-010 | `pnpm --filter client test` | PASS | 4 API-client tests |
+| 2026-12-01 | PS-011 | client tests | PASS | button + input |
+| 2026-12-01 | PS-012 | client tests | PASS | modal Escape + focus restore |
+| 2026-12-01 | PS-013 | client tests | PASS | currency formatter |
+| 2026-12-01 | PS-014 | routes tests + Vite shell | PASS | `/` redirect, 404, root served |
+| 2026-12-01 | PS-015 | `pnpm check && pnpm test && pnpm build` | PASS | exit 0; Actions not run locally |
+| 2026-12-01 | Gate P0 | all of the above | PASS | 45 tests; phase complete |
+| 2026-12-01 | PS-101 | user model tests | PASS | normalized email; hidden hash; role enum |
+| 2026-12-01 | PS-102 | auth helper tests | PASS | hash round-trip; wrong type/expiry; cookie flags |
+| 2026-12-01 | PS-103 | authenticate tests | PASS | 401 paths; DB employeeId; wrong role 403 |
+| 2026-12-01 | PS-104 | employee model tests | PASS | schedule, rate, bank hiding, unique number |
+| 2026-12-01 | PS-105 | auth service tests | PASS | generic 401; refresh rotation; password reuse |
+| 2026-12-01 | PS-106 | auth integration | PASS | httpOnly cookies; refresh; signup 404 |
+| 2026-12-01 | PS-107 | users integration | PASS | create/duplicate/403/last admin/audit |
+| 2026-12-01 | PS-108 | me and password tests | PASS | session restore; unsupported field 422 |
+| 2026-12-01 | PS-109 | seed live run | PASS | create/refuse/force; seeded login 200 |
+| 2026-12-01 | PS-110 | guard component tests | PASS | next redirect; 403; forced change |
+| 2026-12-01 | PS-111 | login component tests | PASS | inline error; loading lock; next |
+| 2026-12-01 | PS-112 | full server suite | PASS | 84 tests in 18 files |
+| 2026-12-01 | PS-113 | roles doc review | PASS | `docs/ROLES.md`; linked from README |
+| 2026-12-01 | Gate P1 | all of the above | PASS | 104 tests; phase complete |
 
 Example entry:
 
@@ -98,8 +133,8 @@ Example entry:
 
 | Gate | Evidence (command, report, or review) | Date | By |
 |---|---|---|---|
-| P0 | — | — | — |
-| P1 | — | — | — |
+| P0 | `pnpm check` 23 files; server 31 tests; client 14 tests; build 270.46 kB; live health/404; `pnpm dev` both up | 2026-12-01 | Buffy |
+| P1 | 84 server tests; 20 client tests; build 341.41 kB; seeded login live; 401/403/200/201 matrix | 2026-12-01 | Buffy |
 | P2 | — | — | — |
 | P3 | — | — | — |
 | P4 | — | — | — |
