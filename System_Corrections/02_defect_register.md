@@ -1,6 +1,8 @@
-# 02 — Defect Register
+# 02 — Defect Register (prototype evidence)
 
-Every item below was verified by reading the source. Build status: `Admin_Frontend` production build passes (`vite build`, 1 789 modules, 888.92 kB JS chunk); all backend `.js` files pass `node --check`. **None of these defects are compile-time errors**, which is why they survived.
+Every item below was verified by reading the **prototype** source. Build status: `Admin_Frontend` production build passes (`vite build`, 1 789 modules, 888.92 kB JS chunk); all backend `.js` files pass `node --check`. **None of these defects are compile-time errors**, which is why they survived.
+
+> **Rebuild note:** this register is evidence of what the new system must prevent. The authoritative target is `00_design_alignment.md` + `05_canonical_contracts.md`. Some first-draft corrections were superseded by the Design Doc (for example, numeric roles `765/777/999` become string roles `admin/user`, and `/api/v1` becomes `/api`). The "Guide" column points to the rebuild guides where the disposition is described.
 
 Severity: **P0** security/data loss/blocked flow · **P1** wrong money or dead-end flow · **P2** inconsistency/maintainability · **P3** polish.
 
@@ -46,7 +48,7 @@ Severity: **P0** security/data loss/blocked flow · **P1** wrong money or dead-e
 | P1-11 | Empty state | `getListofPayrolls.js:12-16` | No records returns `404`, which the UI shows as an error. | Return `200 []`; reserve 404 for an unknown employee. | B6.4 |
 | P1-12 | Payroll UI | `PayrollView.vue:63-93` | The page re-derives `totalLess`, `totalAdd`, `afterAdd`, `totalDeduct` in the browser, duplicating backend math. | Render server-computed `grossPay`, `netPay`, and line items only. | F5.3 |
 | P1-13 | Absence logic | `addDataController.js:38` | `absent = (!timeIn && !timeOut)`. A record with `timeIn` but no `timeOut` is treated as present with 0 undertime — a full day is paid. | Treat missing required punches per policy (absent / incomplete → no pay) and validate. | B5.1 |
-| P1-14 | Break logic | `addDataController.js:60-64` | Adss break overrun to undertime even when the employee stayed late, double-deducting against overtime. Uses only `breakEnd` vs scheduled end. | Compute net worked minutes once; derive late/UT/OT from the same timeline. | B4 |
+| P1-14 | Break logic | `addDataController.js:60-64` | Adds break overrun to undertime even when the employee stayed late, double-deducting against overtime. Uses only `breakEnd` vs scheduled end. | Compute net worked minutes once; derive late/UT/OT from the same timeline. | B4 |
 | P1-15 | Overnight | `addDataController.js:28-36` | Scheduled/actual times are all forced onto the same calendar date. Night shifts crossing midnight produce negative/absurd minutes. | Minute-based engine with `+1440` rollover and explicit shift window. | B4 |
 | P1-16 | N+1 | `attendanceController.js:27-29` | `Employee.findById` inside `Promise.all(logs.map(...))` → one query per log. | `populate` or `$lookup` aggregation. | B6.1 |
 | P1-17 | Duplicate | `EmployeeDailyLog.js:47-53`; `addDataController.js:121-138` | One document per employee with an ever-growing array; duplicate check is an in-memory scan, racy under concurrent requests; no unique index. | One document per employee-day + unique `(employeeId, dateKey)`. | B3.1 |
