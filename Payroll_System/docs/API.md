@@ -247,3 +247,104 @@ Update body:
 Required keys: `payFrequency`, `dayMultipliers`, `overtimeMultiplier`, `nightDiffMultiplier`,
 `sss`, `philhealth`, `hdmf`, `withholdingTax`, `holidays`. Seeded contribution and tax tables
 are samples to be replaced by the employer's current tables.
+
+## Pay periods
+
+Admin only. Dates are `YYYY-MM-DD`; `payDate` is on or after `endDate`.
+
+| Method | Path | Body / notes |
+|---|---|---|
+| GET | `/pay-periods?year=&status=` | Sorted `startDate desc` |
+| POST | `/pay-periods` | `{ label, startDate, endDate, payDate }` |
+| GET | `/pay-periods/:id` | — |
+| PATCH | `/pay-periods/:id` | `{ payDate?, status? }` only |
+
+Overlapping ranges and duplicate labels return `409 DUPLICATE`. A period can close only when it
+has no run or its run is `paid`; otherwise `409 INVALID_STATE`. Dates cannot change after a run
+exists, and closed periods cannot be reopened. Create/close write `payroll.period.create` and
+`payroll.period.close`.
+
+## Payroll runs
+
+Admin only. A period has at most one run.
+
+| Method | Path | Transition / notes |
+|---|---|---|
+| GET | `/payroll/runs?periodId=&status=&page=&limit=` | Includes period label and totals |
+| POST | `/payroll/runs` | `{ periodId }` → `draft` |
+| GET | `/payroll/runs/:runId` | Run, period, totals, `payslipCount` |
+| POST | `/payroll/runs/:runId/calculate` | `draft`/`calculated` → `calculated` |
+| POST | `/payroll/runs/:runId/approve` | `calculated` → `approved` |
+| POST | `/payroll/runs/:runId/pay` | `approved` → `paid` |
+| GET | `/payroll/runs/:runId/payslips?page=&limit=` | Admin payslip list |
+
+Lifecycle rules:
+
+- `draft → calculated → approved → paid`; no other transition is accepted.
+- Calculate uses **approved attendance only**, resolves settings at the period end date, and
+  includes active employees plus any employee with approved attendance in the period.
+- Recalculate replaces all payslips in one transaction and does not double-apply adjustments.
+- Approve and pay are transactional; approve requires at least one payslip and integer amounts.
+- Approved payslips are immutable. Approve does not recalculate, and a later salary edit changes
+  only future runs.
+- Duplicate run, unknown period, and invalid state return `409 DUPLICATE` / `404` / `409
+  INVALID_STATE`; recalculating approved or paid returns `409 PAYROLL_LOCKED`.
+- Create/calculate/approve/pay write `payroll.create`, `payroll.calculate`, `payroll.approve`,
+  and `payroll.pay`.
+
+## Payroll adjustments
+
+Admin only.
+
+| Method | Path | Body |
+|---|---|---|
+| GET | `/payroll/adjustments?periodId=&employeeId=&page=&limit=` | — |
+| POST | `/payroll/adjustments` | `{ employeeId, periodId, type, amountMinor, reason }` |
+| PATCH | `/payroll/adjustments/:id/cancel` | — |
+
+`type` is `allowance`, `bonus`, `deduction`, or `loan`; `amountMinor` is a positive integer.
+Only `pending` adjustments can be cancelled. Create/cancel returns `409 PAYROLL_LOCKED` once the
+period run is `calculated`, `approved`, or `paid`, and `409 INVALID_STATE` when the period is
+closed. `status`, `createdBy`, and `_id` are never accepted from the body. Create/cancel write
+`payroll.adjustment.create` / `payroll.adjustment.cancel`.
+
+## Payslips
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/payslips/me?page=&limit=` | Linked employee |
+| GET | `/payslips/:id` | Owner or admin |
+| GET | `/payslips/:id/pdf` | Owner or admin |
+| GET | `/payslips?runId=&employeeId=&page=&limit=` | Admin |
+
+Cross-employee access returns `404 NOT_FOUND`; unlinked accounts get `404` from `/me`. Amounts
+are integer minor units. The response is a snapshot, not a live recalculation:
+
+```json
+{
+  "id": "…",
+  "employee": { "id": "…", "employeeNo": "EMP-0001", "name": "Juan Dela Cruz" },
+  "period": { "label": "2026-12", "startDate": "2026-12-01", "endDate": "2026-12-31" },
+  "runStatus": "approved",
+  "earnings": [{ "code": "BASE_PAY", "label": "Basic pay", "amountMinor": 120000 }],
+  "deductions": [{ "code": "SSS", "label": "SSS", "amountMinor": 25000 }],
+  "grossMinor": 120000,
+  "deductionsMinor": 25000,
+  "netMinor": 95000,
+  "warnings": [],
+  "createdAt": "2026-12-02T00:00:00.000Z"
+}
+```
+
+`GET /payslips/:id/pdf` streams `application/pdf` with
+`Content-Disposition: attachment; filename="payslip-<periodLabel>-<employeeNo>.pdf"`. It renders
+the stored snapshot only and never reads current salary or bank data. Errors before streaming use
+the JSON envelope; a failure after streaming destroys the response.
+
+## Payroll locks
+
+Attendance writes, settings effective in the period, and adjustment writes are rejected with
+`409 PAYROLL_LOCKED` when the containing run is `calculated`, `approved`, or `paid`. A closed
+period returns `409 INVALID_STATE` with `PERIOD_CLOSED` in the message. Reads remain available.
+Unrelated dates with no period remain editable. The check and write happen in the same request;
+MVP accepts the small race with a concurrent calculate.

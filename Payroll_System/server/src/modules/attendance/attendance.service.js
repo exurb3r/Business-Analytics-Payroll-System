@@ -13,6 +13,7 @@ import {
 import { buildMeta, parsePagination } from '../../shared/utils/pagination.js';
 import { computeMinutes } from './attendance.calculator.js';
 import { resolveDayType } from '../settings/holiday.service.js';
+import { assertPeriodEditable } from '../payroll/payroll.lock.js';
 import * as repository from './attendance.repository.js';
 
 function auditFields(actor) {
@@ -159,6 +160,7 @@ async function applyResolvedDayType(record, employee) {
 }
 
 export async function submitOwn(actor, input) {
+  await assertPeriodEditable(input.date);
   const employee = await loadEmployee(actor.employeeId);
   const existing = await repository.findByEmployeeAndDateKey(
     actor.employeeId,
@@ -217,6 +219,7 @@ export async function updateOwn(actor, id, input) {
   if (record.status !== ATTENDANCE_STATUS.PENDING) {
     throw conflict('INVALID_STATE', 'Only pending attendance can be edited');
   }
+  await assertPeriodEditable(record.dateKey);
 
   const employee = await loadEmployee(actor.employeeId);
   applyInput(record, input, employee);
@@ -271,6 +274,7 @@ export async function listAll(query) {
 }
 
 export async function createForEmployee(input, actor) {
+  await assertPeriodEditable(input.date);
   const employee = await loadEmployee(input.employeeId);
 
   const existing = await repository.findByEmployeeAndDateKey(
@@ -316,6 +320,7 @@ export async function createForEmployee(input, actor) {
 export async function override(id, input, actor) {
   const record = await repository.findById(id);
   if (!record) throw notFound('NOT_FOUND', 'Attendance not found');
+  await assertPeriodEditable(record.dateKey);
 
   const employee = await loadEmployee(record.employeeId);
   const before = auditSnapshot(record);
@@ -353,6 +358,7 @@ export async function approve(id, actor) {
       'Only pending or rejected attendance can be approved'
     );
   }
+  await assertPeriodEditable(record.dateKey);
 
   const before = auditSnapshot(record);
   const employee = await loadEmployee(record.employeeId);
@@ -385,6 +391,7 @@ export async function reject(id, note, actor) {
       'Only pending or approved attendance can be rejected'
     );
   }
+  await assertPeriodEditable(record.dateKey);
 
   const before = auditSnapshot(record);
   record.status = ATTENDANCE_STATUS.REJECTED;

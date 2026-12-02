@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P4 — Settings and payroll calculator
-**Next task:** `PS-401` — Settings model and overlap rules
+**Current phase:** P5 — Pay periods, runs, and payslips
+**Next task:** `PS-501` — Pay period model and admin API
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -18,8 +18,8 @@ log. Task-level checkboxes live in the phase files.
 | **P1** | `02_AUTH_AND_USERS.md` | Done | 2026-12-01 | 13/13 tasks; 53 server + 6 client tests; seeded login live |
 | **P2** | `03_EMPLOYEES.md` | Done | 2026-12-02 | 6/6 tasks; 25 P2 tests; 109 server tests |
 | **P3** | `04_ATTENDANCE.md` | Done | 2026-12-02 | 8/8 tasks; 36 P3 tests; 145 server + 25 client |
-| **P4** | `05_SETTINGS_AND_CALCULATOR.md` | In progress | — | |
-| **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Not started | — | |
+| **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Done | 2026-12-02 | 9/9 tasks; 41 P4 tests; 186 server + 25 client |
+| **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | In progress | — | |
 | **P6** | `07_ADMIN_UI.md` | Not started | — | |
 | **P7** | `08_EMPLOYEE_UI.md` | Not started | — | |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Not started | — | |
@@ -34,13 +34,13 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-401` — Settings model and overlap rules.
+- Working task: `PS-501` — Pay period model and admin API.
 - Branch: `master` (no rebuild branch created).
-- Environment: local MongoDB. P1 and P3 integration tests use an in-memory standalone server;
+- Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
   P2 employee integration tests use an in-memory single-node replica set for transactions. The
   P1 seed smoke used a disposable `payroll_p1_seed` database, since dropped.
 - Last green command: `pnpm --filter server test && pnpm --filter client test` → exit 0
-  (2026-12-02; 145 server + 25 client tests).
+  (2026-12-02; 186 server + 25 client tests).
 
 Update this section at the start and end of every work session.
 
@@ -80,6 +80,7 @@ These are already decided; do not re-litigate without a written reason.
 | D-12 | P0 live smoke used the existing standalone Mongo; compose `rs0` is required from P5 | `README.md` |
 | D-13 | P1 integration tests use standalone `MongoMemoryServer`; ReplSet is reserved for transaction suites | `02_AUTH_AND_USERS.md` PS-112 |
 | D-14 | Password change revokes the session; the client re-authenticates with the new password before continuing | `02_AUTH_AND_USERS.md` PS-111 |
+| D-15 | Settings writes cannot check payroll locks until payroll runs exist; the guard is wired in `PS-508` alongside the attendance lock | `05_SETTINGS_AND_CALCULATOR.md` PS-403 |
 
 New decisions go here with an ID, date, reason, and the file updated. If a decision changes a
 contract, update `../../System_Corrections/05_canonical_contracts.md` too.
@@ -138,6 +139,16 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-02 | PS-307 | `pnpm --filter server exec vitest run tests/integration/attendance*.test.js` | PASS | 14 integration tests |
 | 2026-12-02 | PS-308 | `docs/API.md` attendance review | PASS | every mounted route documented |
 | 2026-12-02 | Gate P3 | `pnpm --filter server test && pnpm --filter client test` | PASS | 145 server + 25 client tests |
+| 2026-12-02 | PS-401 | settings model tests | PASS | 3 tests; open-window and overlap guards |
+| 2026-12-02 | PS-402 | settings resolution tests | PASS | 4 tests; boundary, missing key, invalid date |
+| 2026-12-02 | PS-403 | settings API integration | PASS | 3 tests; versions, audit, 403/409/422 |
+| 2026-12-02 | PS-404 | seed settings tests | PASS | 2 tests; idempotent and forced version |
+| 2026-12-02 | PS-405 | holiday resolution tests | PASS | 5 tests; Christmas, rest day, approval persistence |
+| 2026-12-02 | PS-406 | payroll rates tests | PASS | 6 tests; monthly/daily/hourly, holiday split, cap |
+| 2026-12-02 | PS-407 | payroll totals tests | PASS | 5 tests; tax order, monthlyization, clamp |
+| 2026-12-02 | PS-408 | payroll calculator fixtures | PASS | 13 tests; canonical net 136250 |
+| 2026-12-02 | PS-409 | `docs/PAYROLL-RULES.md` review | PASS | formulas map to named tests |
+| 2026-12-02 | Gate P4 | `pnpm --filter server test && pnpm --filter client test` | PASS | 186 server + 25 client tests |
 
 Example entry:
 
@@ -155,7 +166,7 @@ Example entry:
 | P1 | 84 server tests; 20 client tests; build 341.41 kB; seeded login live; 401/403/200/201 matrix | 2026-12-01 | Buffy |
 | P2 | 25 P2 tests (12 validation, 13 integration); 109 server tests in 20 files; transactional create/rollback; masked bank-reveal audit; `docs/API.md` | 2026-12-02 | Buffy |
 | P3 | 36 P3 tests (22 unit, 14 integration); 145 server + 25 client tests; one attendance collection; pure minute engine; audited review workflow | 2026-12-02 | Buffy |
-| P4 | — | — | — |
+| P4 | 41 P4 tests; 186 server + 25 client tests; effective-dated settings; idempotent seed; holiday resolution; pure calculator with canonical `136250` net | 2026-12-02 | Buffy |
 | P5 | — | — | — |
 | P6 | — | — | — |
 | P7 | — | — | — |

@@ -303,7 +303,9 @@ Required actions:
 | `employee.salary.update` | `baseRateMinor` or `payType` change |
 | `employee.bank.reveal` | bank details revealed |
 | `attendance.create`, `attendance.approve`, `attendance.reject`, `attendance.override` | attendance decisions |
+| `payroll.period.create`, `payroll.period.close` | pay period changes |
 | `payroll.create`, `payroll.calculate`, `payroll.approve`, `payroll.pay` | run lifecycle |
+| `payroll.adjustment.create`, `payroll.adjustment.cancel` | period adjustments |
 | `settings.update` | effective-dated settings change |
 
 Audit payloads may contain salary values (admin-only read); application logs may not. Mask bank

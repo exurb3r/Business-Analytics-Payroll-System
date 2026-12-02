@@ -16,6 +16,9 @@ import attendanceRoutes from './modules/attendance/attendance.routes.js';
 import settingsRoutes, {
   calendarRouter,
 } from './modules/settings/settings.routes.js';
+import payPeriodRoutes from './modules/payroll/payPeriod.routes.js';
+import payrollRoutes from './modules/payroll/payroll.routes.js';
+import payslipRoutes from './modules/payslips/payslip.routes.js';
 
 const app = express();
 
@@ -42,6 +45,9 @@ app.use('/api/employees', employeeRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/calendar', calendarRouter);
+app.use('/api/pay-periods', payPeriodRoutes);
+app.use('/api/payroll', payrollRoutes);
+app.use('/api/payslips', payslipRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

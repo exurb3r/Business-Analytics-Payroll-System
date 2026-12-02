@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTING_KEYS,
 } from './settings.seed.js';
 import { writeAudit } from '../audit/audit.service.js';
+import { assertPeriodEditable } from '../payroll/payroll.lock.js';
 import { AUDIT_ACTIONS } from '../../shared/constants/auditActions.js';
 import { AppError, conflict } from '../../shared/errors/AppError.js';
 import {
@@ -95,7 +96,7 @@ function isOverlapError(error) {
 export async function updateSetting(key, value, effectiveFrom, actor) {
   assertDateKey(effectiveFrom);
   const from = utcMidnight(effectiveFrom);
-  // PS-508 wires the payroll-period lock here once payroll runs exist.
+  await assertPeriodEditable(effectiveFrom);
 
   const open = await Settings.findOne({ key, effectiveTo: null }).sort({
     effectiveFrom: -1,

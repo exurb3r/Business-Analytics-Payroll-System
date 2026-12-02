@@ -46,7 +46,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
 
 ## Tasks
 
-- [ ] **PS-401 — `settings` model and overlap rules**
+- [x] **PS-401 — `settings` model and overlap rules**
   Build: versioned, effective-dated settings documents.
   Files: `server/src/modules/settings/settings.model.js`,
   `server/tests/unit/settings.model.test.js`.
@@ -56,7 +56,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: unit tests: a second open window for the same key fails a pre-save guard; overlapping
   dates are rejected; a closed window followed by a new one is accepted.
 
-- [ ] **PS-402 — Settings resolution service**
+- [x] **PS-402 — Settings resolution service**
   Build: the only way to read settings.
   Files: `server/src/modules/settings/settings.service.js`,
   `server/tests/unit/settings.resolve.test.js`.
@@ -69,7 +69,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: unit tests: picks the version effective on the date; ignores future rows; missing key
   throws; two versions resolve correctly on either side of the boundary.
 
-- [ ] **PS-403 — Settings admin API and audit**
+- [x] **PS-403 — Settings admin API and audit**
   Build: read and change settings without a deploy.
   Files: `server/src/modules/settings/settings.controller.js`, `settings.routes.js`,
   `settings.validation.js`; mount in `app.js`; `shared/constants/auditActions.js`.
@@ -84,7 +84,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: integration tests: change effective tomorrow → today still resolves the old value;
   version increments; audit row; employee gets 403.
 
-- [ ] **PS-404 — Seed settings and holidays**
+- [x] **PS-404 — Seed settings and holidays**
   Build: idempotent seed with clearly labelled sample tables.
   Files: `server/src/scripts/seed-settings.js`, `server/src/modules/settings/settings.seed.js`.
   Rules: insert only if the key has no rows (unless `--force`, which adds a new version effective
@@ -94,7 +94,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: run twice → no duplicates; `resolveSettings(todayKey())` returns all keys; the script
   prints the sample-data warning; `pnpm --filter server seed:settings` is wired at the root.
 
-- [ ] **PS-405 — Holiday resolution and calendar route**
+- [x] **PS-405 — Holiday resolution and calendar route**
   Build: one source for day type and multiplier, used at attendance approval.
   Files: `server/src/modules/settings/holiday.service.js`,
   `server/src/modules/settings/settings.controller.js` (calendar handler),
@@ -109,7 +109,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   resolves `rest_day`/1.3; a normal Tuesday stays `regular`/1.0; approval persists the resolved
   values.
 
-- [ ] **PS-406 — Calculator: rates and day pay**
+- [x] **PS-406 — Calculator: rates and day pay**
   Build: pure rate derivation and per-day earnings/penalties.
   Files: `server/src/modules/payroll/payroll.calculator.js`,
   `server/tests/unit/payroll.rates.test.js`,
@@ -144,7 +144,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: rate tests for monthly/daily/hourly; holiday split (`2.0` → base 120000 + premium
   120000); OT/ND/late lines; penalty cap.
 
-- [ ] **PS-407 — Calculator: adjustments, contributions, tax, and net**
+- [x] **PS-407 — Calculator: adjustments, contributions, tax, and net**
   Build: the period total and the statutory order.
   Files: extend `payroll.calculator.js`, `server/tests/unit/payroll.totals.test.js`.
   Rules:
@@ -170,7 +170,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   fixture); monthlyization for semi-monthly; allowance/bonus add, loan/deduction subtract; net
   clamp with a large loan; no attendance → zero + warning.
 
-- [ ] **PS-408 — Calculator fixture suite**
+- [x] **PS-408 — Calculator fixture suite**
   Build: the mandatory table from `06` §4.3 plus CR-1 cases.
   Files: `server/tests/unit/payroll.calculator.test.js`,
   `server/tests/fixtures/payroll.fixture.js`.
@@ -196,7 +196,7 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
   Verify: `pnpm --filter server test -- payroll` → all green; the canonical case asserts
   `grossMinor === 138750`, `deductionsMinor === 2500`, `netMinor === 136250`.
 
-- [ ] **PS-409 — `docs/PAYROLL-RULES.md`**
+- [x] **PS-409 — `docs/PAYROLL-RULES.md`**
   Build: the human-readable contract generated from this phase.
   Files: `Payroll_System/docs/PAYROLL-RULES.md`.
   Rules: document units, rate formulas, day multipliers, day-pay lines, CR-1 grouping, penalty
@@ -210,13 +210,13 @@ Missing required keys throw `500 SETTINGS_MISSING` — never silently default.
 
 ## Exit gate
 
-- [ ] Settings resolve by period date; a table change never alters an earlier period.
-- [ ] All nine required keys are seeded; the seed is idempotent.
-- [ ] Holidays and rest days resolve from one source and persist on approval.
-- [ ] The calculator imports no model, database, or Express code.
-- [ ] Every case in `06` §4.3 has a test; the canonical day net is exactly `136250`.
-- [ ] Tax is computed after SSS, PhilHealth, and HDMF.
-- [ ] `docs/PAYROLL-RULES.md` matches the code and tests.
+- [x] Settings resolve by period date; a table change never alters an earlier period.
+- [x] All nine required keys are seeded; the seed is idempotent.
+- [x] Holidays and rest days resolve from one source and persist on approval.
+- [x] The calculator imports no model, database, or Express code.
+- [x] Every case in `06` §4.3 has a test; the canonical day net is exactly `136250`.
+- [x] Tax is computed after SSS, PhilHealth, and HDMF.
+- [x] `docs/PAYROLL-RULES.md` matches the code and tests.
 
 ## Defects prevented by construction
 

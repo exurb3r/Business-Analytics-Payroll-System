@@ -152,7 +152,17 @@ Covered by `payroll.calculator.test.js` (`clamps a negative net and reports the 
 `versions` property for the payslip snapshot. Missing required keys raise
 `500 SETTINGS_MISSING`; the code never silently substitutes defaults.
 
-## 9. Canonical worked example
+## 9. Period resolution and locks
+
+A run resolves settings at the **period end date**, not the current date. The payslip stores the
+resolved versions, so a later settings change cannot alter an approved snapshot.
+
+Once a run is `calculated`, `approved`, or `paid`, the containing period is locked: attendance,
+settings effective in that period, and adjustment writes return `409 PAYROLL_LOCKED`. A closed
+period returns `409 INVALID_STATE` (`PERIOD_CLOSED`). Reads stay available. The lock check and
+the write share one request; a concurrent calculate is accepted at MVP scale.
+
+## 10. Canonical worked example
 
 ```text
 baseRateMinor = 2_600_000, monthly, 5 work days, 8 hours/day
