@@ -302,7 +302,7 @@ Required actions:
 | `employee.create`, `employee.update` | HR record change |
 | `employee.salary.update` | `baseRateMinor` or `payType` change |
 | `employee.bank.reveal` | bank details revealed |
-| `attendance.approve`, `attendance.reject`, `attendance.override` | attendance decisions |
+| `attendance.create`, `attendance.approve`, `attendance.reject`, `attendance.override` | attendance decisions |
 | `payroll.create`, `payroll.calculate`, `payroll.approve`, `payroll.pay` | run lifecycle |
 | `settings.update` | effective-dated settings change |
 

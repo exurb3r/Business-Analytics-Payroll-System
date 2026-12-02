@@ -8,6 +8,7 @@ export const AUDIT_ACTIONS = Object.freeze({
   EMPLOYEE_STATUS_UPDATE: 'employee.status.update',
   EMPLOYEE_BANK_REVEAL: 'employee.bank.reveal',
 
+  ATTENDANCE_CREATE: 'attendance.create',
   ATTENDANCE_APPROVE: 'attendance.approve',
   ATTENDANCE_REJECT: 'attendance.reject',
   ATTENDANCE_OVERRIDE: 'attendance.override',

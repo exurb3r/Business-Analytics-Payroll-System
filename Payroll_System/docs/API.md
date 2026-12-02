@@ -157,3 +157,65 @@ employee profile returns `404 NOT_FOUND`.
 ```
 
 Any other field (salary, position, status, bank) returns `422`.
+
+## Attendance
+
+Attendance returns minutes, never money. `date` is a `YYYY-MM-DD` business date. The server
+computes `minutesWorked`, `lateMinutes`, `undertimeMinutes`, `overtimeMinutes`, and
+`nightDiffMinutes`; clients must not infer them from times. Payroll consumes `approved` rows only.
+
+### Employee self routes
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/attendance/me?from=&to=&page=&limit=` | Own attendance in a date range |
+| POST | `/attendance/me` | Submit or resubmit a pending day |
+| PATCH | `/attendance/me/:id` | Edit own pending day only |
+
+`from`/`to` default to the current month and the range cannot exceed 366 days. An account with
+no employee profile returns `404 NOT_FOUND`. Employee payloads cannot contain `employeeId`,
+`dayType`, `dayMultiplier`, `status`, `source`, or `approvedBy` (`422` unknown field).
+
+Submit body:
+
+```json
+{
+  "date": "2026-12-01",
+  "timeIn": "08:10",
+  "timeOut": "18:00",
+  "breakMinutes": 60,
+  "isAbsent": false,
+  "note": "Traffic"
+}
+```
+
+- `isAbsent: true` requires omitted/`null` times and stores zero minutes.
+- Otherwise both `timeIn` and `timeOut` are required.
+- A future date returns `422` for employees; admins may enter one.
+- `timeOut <= timeIn` is accepted only for a `nightShift` schedule.
+- A pending row is updated in place; an approved or rejected row returns
+  `409 INVALID_STATE`.
+
+Response fields: `id`, `employeeId`, `date`, `timeIn`, `timeOut`, `breakMinutes`, `isAbsent`,
+`minutesWorked`, `lateMinutes`, `undertimeMinutes`, `overtimeMinutes`, `nightDiffMinutes`,
+`dayType`, `dayMultiplier`, `status`, `source`, `approvedBy`, `approvedAt`, `note`.
+
+### Admin routes
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/attendance?date=&from=&to=&employeeId=&status=&page=&limit=` | Review attendance |
+| POST | `/attendance` | Create an approved row |
+| PATCH | `/attendance/:id` | Override and approve |
+| PATCH | `/attendance/:id/approve` | Approve a pending/rejected row |
+| PATCH | `/attendance/:id/reject` | Reject with `{ "note": "…" }` |
+
+Admin create body is the employee submit body plus `employeeId`. It stores `source: admin`,
+`status: approved`, and the caller as `approvedBy`/`approvedAt`. A duplicate employee/date
+returns `409 DUPLICATE`.
+
+Admin override accepts the same partial fields plus `dayType` and `dayMultiplier` (`>= 1`),
+recomputes minutes, sets the row to `approved`, and writes `attendance.override`. Approve and
+reject write `attendance.approve` / `attendance.reject`; admin create writes
+`attendance.create`. No-op transitions return `409 INVALID_STATE`. Rejected rows remain readable
+and are excluded from payroll by status, not deletion.

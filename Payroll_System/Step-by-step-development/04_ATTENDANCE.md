@@ -18,7 +18,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
 
 ## Tasks
 
-- [ ] **PS-301 — Attendance model and indexes**
+- [x] **PS-301 — Attendance model and indexes**
   Build: the single source of attendance truth.
   Files: `server/src/modules/attendance/attendance.model.js`,
   `server/tests/unit/attendance.model.test.js`.
@@ -30,7 +30,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   Verify: unit tests: duplicate employee/date raises `11000`; an absent row zeroes minutes;
   invalid `dateKey`/time fails.
 
-- [ ] **PS-302 — Pure minute engine**
+- [x] **PS-302 — Pure minute engine**
   Build: the only place late/undertime/overtime/night-diff minutes are derived.
   Files: `server/src/modules/attendance/attendance.calculator.js`,
   `server/tests/unit/attendance.calculator.test.js`.
@@ -60,7 +60,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   late 10, OT 60; stayed 30 min over break and late → OT reduced by 30; 22:00–06:00 night shift
   → ND 480; 02:00–10:00 → ND 240; absent → all zero; non-night `out <= in` throws.
 
-- [ ] **PS-303 — Attendance validation schemas**
+- [x] **PS-303 — Attendance validation schemas**
   Build: strict input schemas for self and admin.
   Files: `server/src/modules/attendance/attendance.validation.js`.
   Rules: `date` valid `YYYY-MM-DD`; `timeIn`/`timeOut` `HH:mm`; `breakMinutes` integer
@@ -73,7 +73,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   Verify: unit tests for absent-with-times, missing `timeOut`, future date, unknown fields, and
   a 400-day range.
 
-- [ ] **PS-304 — Attendance service**
+- [x] **PS-304 — Attendance service**
   Build: submit, list, override, approve, reject.
   Files: `server/src/modules/attendance/attendance.service.js`, `attendance.repository.js`.
   Rules:
@@ -92,7 +92,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   - Loads use `employeeId` + `dateKey`; never `new Date(date)` range comparisons.
   Verify: covered by `PS-307`.
 
-- [ ] **PS-305 — Attendance controller and routes**
+- [x] **PS-305 — Attendance controller and routes**
   Build: employee self endpoints and admin review endpoints.
   Files: `server/src/modules/attendance/attendance.controller.js`, `attendance.routes.js`;
   mount in `app.js`.
@@ -112,7 +112,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   `req.validated`, never raw body/query.
   Verify: covered by `PS-307`.
 
-- [ ] **PS-306 — Attendance audit and status helper**
+- [x] **PS-306 — Attendance audit and status helper**
   Build: audit entries and the single client-facing status derivation.
   Files: extend `attendance.service.js`; `shared/constants/auditActions.js`;
   `client/src/utils/status.js`, `client/tests/unit/status.test.js`.
@@ -123,7 +123,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   from times or money.
   Verify: unit test every branch, including a row with late + OT producing both flags.
 
-- [ ] **PS-307 — Attendance integration tests**
+- [x] **PS-307 — Attendance integration tests**
   Build: the P3 proof.
   Files: `server/tests/integration/attendance.test.js`,
   `server/tests/integration/attendance.permissions.test.js`.
@@ -134,7 +134,7 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
   for employee and allowed for admin; admin create is approved; list pagination meta.
   Verify: `pnpm --filter server test -- attendance` → all green.
 
-- [ ] **PS-308 — Attendance API documentation**
+- [x] **PS-308 — Attendance API documentation**
   Build: add the attendance section to `docs/API.md`.
   Files: `Payroll_System/docs/API.md`.
   Rules: document self vs admin routes, payloads, status transitions, error codes, and the
@@ -145,12 +145,12 @@ night-shift schedule; employee A cannot read or write employee B's attendance.
 
 ## Exit gate
 
-- [ ] One row per employee-day; resubmission updates a pending row.
-- [ ] Employee can only touch their own attendance.
-- [ ] Approve/reject/override write audit rows; rejected rows pay nothing.
-- [ ] Minute engine covers late, undertime, OT, break overrun, overnight, and night diff.
-- [ ] Status flags come from one shared helper.
-- [ ] No money is computed or returned by attendance endpoints.
+- [x] One row per employee-day; resubmission updates a pending row.
+- [x] Employee can only touch their own attendance.
+- [x] Approve/reject/override write audit rows; rejected rows pay nothing.
+- [x] Minute engine covers late, undertime, OT, break overrun, overnight, and night diff.
+- [x] Status flags come from one shared helper.
+- [x] No money is computed or returned by attendance endpoints.
 
 ## Defects prevented by construction
 
