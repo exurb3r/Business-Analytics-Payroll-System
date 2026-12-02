@@ -33,6 +33,14 @@ const bankSchema = new Schema(
   { _id: false }
 );
 
+const contactSchema = new Schema(
+  {
+    phone: { type: String, default: '', trim: true, maxlength: 32 },
+    address: { type: String, default: '', trim: true, maxlength: 240 },
+  },
+  { _id: false }
+);
+
 const employeeSchema = new Schema(
   {
     userId: {
@@ -75,6 +83,10 @@ const employeeSchema = new Schema(
     bank: {
       type: bankSchema,
       select: false,
+    },
+    contact: {
+      type: contactSchema,
+      default: () => ({}),
     },
     status: {
       type: String,

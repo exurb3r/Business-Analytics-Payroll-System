@@ -11,6 +11,7 @@ import { errorHandler } from './middleware/error.js';
 import { sendData } from './shared/http/respond.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import userRoutes from './modules/users/user.routes.js';
+import employeeRoutes from './modules/employees/employee.routes.js';
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.get('/api/health', (req, res) => sendData(res, { ok: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/employees', employeeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

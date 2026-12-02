@@ -11,6 +11,7 @@ security boundary.
 | Log in, refresh, log out | ✓ | ✓ | `/api/auth/*`; `authenticate` on logout |
 | Change own password | ✓ | ✓ | `PATCH /api/users/me/password` → `auth.service.changePassword` |
 | View own identity/profile | ✓ | ✓ | `GET /api/users/me` → `authenticate`; no `:id` parameter |
+| Edit own contact details | ✓ (if linked) | ✓ | `PATCH /api/employees/me`; contact fields only |
 | View all users | ✓ | ✗ | `user.routes.js` admin guard |
 | Create accounts, change roles/status | ✓ | ✗ | `user.routes.js`; `lastActiveAdmin` check in `user.service.js` |
 | Create/edit/deactivate employees | ✓ | ✗ | Phase 03 employee router (`authorize(admin)`) |

@@ -17,7 +17,7 @@ CR-2.
 
 ## Tasks
 
-- [ ] **PS-201 — Employee DTO and service**
+- [x] **PS-201 — Employee DTO and service**
   Build: create, read, list, update, and status change.
   Files: `server/src/modules/employees/employee.dto.js`, `employee.service.js`,
   `employee.repository.js`.
@@ -42,7 +42,7 @@ CR-2.
     `effectiveFrom = todayKey()`.
   Verify: covered by `PS-206`.
 
-- [ ] **PS-202 — Employee validation schemas**
+- [x] **PS-202 — Employee validation schemas**
   Build: strict Zod schemas shared by create and update.
   Files: `server/src/modules/employees/employee.validation.js`.
   Rules: `.strict()` everywhere (unknown keys → 422). Create requires `email`, `password`
@@ -55,7 +55,7 @@ CR-2.
   Verify: unit tests for empty `workDays`, invalid time, float rate, unknown key, and a valid
   payload; covered again in `PS-206`.
 
-- [ ] **PS-203 — Bank encryption and audited reveal**
+- [x] **PS-203 — Bank encryption and audited reveal**
   Build: encrypt at rest, hide by default, reveal only on an explicit admin request.
   Files: `server/src/modules/employees/bank.service.js`, extend `employee.service.js`.
   Rules: encrypt `accountNumber` with `shared/utils/crypto` AES-256-GCM into
@@ -68,7 +68,7 @@ CR-2.
   Verify: `PS-206` asserts the ciphertext differs from the plaintext, no list/detail response
   contains bank fields, and reveal writes exactly one audit row.
 
-- [ ] **PS-204 — Employee controller and routes**
+- [x] **PS-204 — Employee controller and routes**
   Build: admin endpoints plus the self-profile endpoints.
   Files: `server/src/modules/employees/employee.controller.js`, `employee.routes.js`;
   mount in `app.js`.
@@ -79,7 +79,7 @@ CR-2.
   `contact`. Validate `:id` as a 24-hex ObjectId (`422 VALIDATION_ERROR` otherwise).
   Verify: covered by `PS-206`.
 
-- [ ] **PS-205 — Employee audit hooks**
+- [x] **PS-205 — Employee audit hooks**
   Build: one audit row per sensitive employee action.
   Files: extend `employee.service.js`; constants in `shared/constants/auditActions.js`.
   Rules: `employee.create` (after), `employee.update` (before/after, redacted), 
@@ -89,7 +89,7 @@ CR-2.
   or plain account number in audit.
   Verify: integration test asserts one row per action with `actorId`, `entity`, `entityId`.
 
-- [ ] **PS-206 — Employee tests and API documentation**
+- [x] **PS-206 — Employee tests and API documentation**
   Build: the P2 proof and the first `docs/API.md` section.
   Files: `server/tests/integration/employees.test.js`,
   `Payroll_System/docs/API.md`.
@@ -105,14 +105,14 @@ CR-2.
 
 ## Exit gate
 
-- [ ] Employee + login account are created atomically; a failure leaves neither behind.
-- [ ] Duplicate `employeeNo`, duplicate email, and empty `workDays` are rejected with the right
+- [x] Employee + login account are created atomically; a failure leaves neither behind.
+- [x] Duplicate `employeeNo`, duplicate email, and empty `workDays` are rejected with the right
       codes.
-- [ ] No employee response contains credentials or bank values.
-- [ ] Bank reveal is admin-only and audited.
-- [ ] Salary/status changes are audited; deactivation blocks login.
-- [ ] `/employees/me` works for a linked employee and cannot edit protected fields.
-- [ ] `docs/API.md` lists the implemented employee endpoints.
+- [x] No employee response contains credentials or bank values.
+- [x] Bank reveal is admin-only and audited.
+- [x] Salary/status changes are audited; deactivation blocks login.
+- [x] `/employees/me` works for a linked employee and cannot edit protected fields.
+- [x] `docs/API.md` lists the implemented employee endpoints.
 
 ## Defects prevented by construction
 

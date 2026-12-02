@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P2 — Employees
-**Next task:** `PS-201` — Employee DTO and service
+**Current phase:** P3 — Attendance
+**Next task:** `PS-301` — Attendance model and indexes
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -16,7 +16,7 @@ log. Task-level checkboxes live in the phase files.
 |---|---|---|---|---|
 | **P0** | `01_FOUNDATION.md` | Done | 2026-12-01 | 15/15 tasks; 45 tests; live health/404 |
 | **P1** | `02_AUTH_AND_USERS.md` | Done | 2026-12-01 | 13/13 tasks; 53 server + 6 client tests; seeded login live |
-| **P2** | `03_EMPLOYEES.md` | Not started | — | |
+| **P2** | `03_EMPLOYEES.md` | Done | 2026-12-02 | 6/6 tasks; 25 P2 tests; 109 server tests |
 | **P3** | `04_ATTENDANCE.md` | Not started | — | |
 | **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Not started | — | |
 | **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Not started | — | |
@@ -34,11 +34,13 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-201` — Employee DTO and service.
+- Working task: `PS-301` — Attendance model and indexes.
 - Branch: `master` (no rebuild branch created).
-- Environment: local MongoDB. P1 tests use an in-memory standalone server; the seed smoke used
-  a disposable `payroll_p1_seed` database, since dropped.
-- Last green command: `pnpm check && pnpm test && pnpm build` → exit 0 (2026-12-01).
+- Environment: local MongoDB. P1 tests use an in-memory standalone server; P2 employee
+  integration tests use an in-memory single-node replica set for transactions. The P1 seed
+  smoke used a disposable `payroll_p1_seed` database, since dropped.
+- Last green command: `pnpm --filter server check && pnpm --filter server test` → exit 0
+  (2026-12-02; 109 server tests).
 
 Update this section at the start and end of every work session.
 
@@ -120,6 +122,13 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-01 | PS-112 | full server suite | PASS | 84 tests in 18 files |
 | 2026-12-01 | PS-113 | roles doc review | PASS | `docs/ROLES.md`; linked from README |
 | 2026-12-01 | Gate P1 | all of the above | PASS | 104 tests; phase complete |
+| 2026-12-02 | PS-201 | employee integration (create/list/update) | PASS | transactional user + employee; safe DTO |
+| 2026-12-02 | PS-202 | `pnpm --filter server exec vitest run tests/unit/employee.validation.test.js` | PASS | 12 schema tests |
+| 2026-12-02 | PS-203 | bank reveal integration | PASS | ciphertext at rest; one masked audit row |
+| 2026-12-02 | PS-204 | employee routes integration | PASS | `/me` before `/:id`; 401/403/404/422 |
+| 2026-12-02 | PS-205 | audit integration assertions | PASS | create/update/salary/status/reveal |
+| 2026-12-02 | PS-206 | `pnpm --filter server exec vitest run tests/unit/employee.validation.test.js tests/integration/employees.test.js` | PASS | 25 P2 tests; `docs/API.md` added |
+| 2026-12-02 | Gate P2 | `pnpm --filter server check && pnpm --filter server test` | PASS | 109 tests in 20 files |
 
 Example entry:
 
@@ -135,7 +144,7 @@ Example entry:
 |---|---|---|---|
 | P0 | `pnpm check` 23 files; server 31 tests; client 14 tests; build 270.46 kB; live health/404; `pnpm dev` both up | 2026-12-01 | Buffy |
 | P1 | 84 server tests; 20 client tests; build 341.41 kB; seeded login live; 401/403/200/201 matrix | 2026-12-01 | Buffy |
-| P2 | — | — | — |
+| P2 | 25 P2 tests (12 validation, 13 integration); 109 server tests in 20 files; transactional create/rollback; masked bank-reveal audit; `docs/API.md` | 2026-12-02 | Buffy |
 | P3 | — | — | — |
 | P4 | — | — | — |
 | P5 | — | — | — |
