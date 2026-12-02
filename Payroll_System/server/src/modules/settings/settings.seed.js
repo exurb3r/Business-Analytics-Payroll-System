@@ -1,5 +1,5 @@
 import { Settings } from './settings.model.js';
-import { utcMidnight } from '../../shared/utils/dates.js';
+import { todayKey, utcMidnight } from '../../shared/utils/dates.js';
 
 // SAMPLE POLICY INPUTS. Replace these SSS, PhilHealth, HDMF, and withholding-tax
 // values with the employer's current effective-dated tables before production.
@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     type: 'table',
     brackets: [
       { minMinor: 0, maxMinor: 4_249_900, employeeMinor: 25_000 },
-      { minMinor: 4_250_000, maxMinor: null, employeeMinor: 45_000 },
+      { minMinor: 4_249_901, maxMinor: null, employeeMinor: 45_000 },
     ],
   },
   philhealth: {
@@ -64,11 +64,11 @@ function dayBefore(date) {
 }
 
 export async function seedSettings({
-  effectiveFrom = '2026-01-01',
+  effectiveFrom,
   force = false,
   updatedBy = null,
 } = {}) {
-  const from = utcMidnight(effectiveFrom);
+  const from = utcMidnight(effectiveFrom ?? (force ? todayKey() : '2026-01-01'));
   let created = 0;
   let updated = 0;
   let skipped = 0;

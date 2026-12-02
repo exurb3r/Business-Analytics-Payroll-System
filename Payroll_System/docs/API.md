@@ -219,3 +219,31 @@ recomputes minutes, sets the row to `approved`, and writes `attendance.override`
 reject write `attendance.approve` / `attendance.reject`; admin create writes
 `attendance.create`. No-op transitions return `409 INVALID_STATE`. Rejected rows remain readable
 and are excluded from payroll by status, not deletion.
+
+## Settings and calendar
+
+All settings routes are admin-only. Settings are effective-dated; `asOf` defaults to today and
+is a `YYYY-MM-DD` business date.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/settings?asOf=` | Resolved values and versions |
+| GET | `/settings/:key?asOf=` | One key with version history |
+| PATCH | `/settings/:key` | Create or replace a version |
+| GET | `/calendar/holidays?year=` | Authenticated holiday list |
+
+Update body:
+
+```json
+{ "value": 1.5, "effectiveFrom": "2027-01-01" }
+```
+
+- A future `effectiveFrom` closes the current window the day before and starts a new version.
+- The same `effectiveFrom` as the open window replaces its value and increments `version`.
+- Backdating before the open window starts returns `409 INVALID_STATE`.
+- An invalid value for the key returns `422 VALIDATION_ERROR`.
+- Each change writes `settings.update` with the old/new version and effective date.
+
+Required keys: `payFrequency`, `dayMultipliers`, `overtimeMultiplier`, `nightDiffMultiplier`,
+`sss`, `philhealth`, `hdmf`, `withholdingTax`, `holidays`. Seeded contribution and tax tables
+are samples to be replaced by the employer's current tables.

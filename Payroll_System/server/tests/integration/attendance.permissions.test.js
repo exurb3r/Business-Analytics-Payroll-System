@@ -1,9 +1,19 @@
 import request from 'supertest';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import app from '../../src/app.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { Employee } from '../../src/modules/employees/employee.model.js';
 import { Attendance } from '../../src/modules/attendance/attendance.model.js';
+import { Settings } from '../../src/modules/settings/settings.model.js';
+import { seedSettings } from '../../src/modules/settings/settings.seed.js';
 import { signAccessToken } from '../../src/modules/auth/auth.tokens.js';
 import { ROLES } from '../../src/shared/constants/roles.js';
 import {
@@ -14,8 +24,17 @@ import {
 
 beforeAll(async () => {
   await connectTestDb();
-  await Promise.all([User.init(), Employee.init(), Attendance.init()]);
+  await Promise.all([
+    User.init(),
+    Employee.init(),
+    Attendance.init(),
+    Settings.init(),
+  ]);
 }, 120000);
+
+beforeEach(async () => {
+  await seedSettings();
+});
 
 afterEach(async () => {
   await clearTestDb();

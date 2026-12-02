@@ -13,6 +13,9 @@ import authRoutes from './modules/auth/auth.routes.js';
 import userRoutes from './modules/users/user.routes.js';
 import employeeRoutes from './modules/employees/employee.routes.js';
 import attendanceRoutes from './modules/attendance/attendance.routes.js';
+import settingsRoutes, {
+  calendarRouter,
+} from './modules/settings/settings.routes.js';
 
 const app = express();
 
@@ -37,6 +40,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/calendar', calendarRouter);
 
 app.use(notFound);
 app.use(errorHandler);

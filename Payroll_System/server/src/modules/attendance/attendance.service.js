@@ -12,6 +12,7 @@ import {
 } from '../../shared/errors/AppError.js';
 import { buildMeta, parsePagination } from '../../shared/utils/pagination.js';
 import { computeMinutes } from './attendance.calculator.js';
+import { resolveDayType } from '../settings/holiday.service.js';
 import * as repository from './attendance.repository.js';
 
 function auditFields(actor) {
@@ -144,6 +145,17 @@ async function writeAttendanceAudit(action, record, actor, before = null) {
     before,
     after: auditSnapshot(record),
   });
+}
+
+async function applyResolvedDayType(record, employee) {
+  if (record.dayType !== 'regular' || Number(record.dayMultiplier) !== 1) return;
+
+  const resolved = await resolveDayType({
+    dateKey: record.dateKey,
+    schedule: employee.schedule,
+  });
+  record.dayType = resolved.dayType;
+  record.dayMultiplier = resolved.dayMultiplier;
 }
 
 export async function submitOwn(actor, input) {
@@ -284,6 +296,7 @@ export async function createForEmployee(input, actor) {
     approvedAt: new Date(),
   });
   applyInput(record, input, employee);
+  await applyResolvedDayType(record, employee);
 
   try {
     await record.save();
@@ -308,6 +321,9 @@ export async function override(id, input, actor) {
   const before = auditSnapshot(record);
 
   applyInput(record, input, employee);
+  if (input.dayType === undefined && input.dayMultiplier === undefined) {
+    await applyResolvedDayType(record, employee);
+  }
   record.status = ATTENDANCE_STATUS.APPROVED;
   record.source = 'admin';
   record.approvedBy = actor.actorId;
@@ -339,6 +355,8 @@ export async function approve(id, actor) {
   }
 
   const before = auditSnapshot(record);
+  const employee = await loadEmployee(record.employeeId);
+  await applyResolvedDayType(record, employee);
   record.status = ATTENDANCE_STATUS.APPROVED;
   record.approvedBy = actor.actorId;
   record.approvedAt = new Date();
