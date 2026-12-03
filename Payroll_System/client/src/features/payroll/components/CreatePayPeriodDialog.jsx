@@ -98,7 +98,7 @@ export function CreatePayPeriodDialog({ open, onClose, onCreated }) {
         ) : null}
         <Input
           label="Label"
-          placeholder="December 2026 — first half"
+          placeholder="2026-12 — first half"
           value={form.label}
           error={errors.label}
           onChange={(event) => set('label', event.target.value)}

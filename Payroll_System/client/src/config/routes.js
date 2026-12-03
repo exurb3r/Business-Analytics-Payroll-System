@@ -7,6 +7,7 @@ export const ROUTES = Object.freeze({
   attendance: '/attendance',
   payslips: '/payslips',
   payslipDetails: (id) => `/payslips/${id}`,
+  holidays: '/holidays',
   unauthorized: '/unauthorized',
   sessionExpired: '/session-expired',
 

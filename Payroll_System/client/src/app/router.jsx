@@ -23,6 +23,7 @@ import { AllPayslipsPage } from '../features/payslips/pages/AllPayslipsPage.jsx'
 import { MyPayslipsPage } from '../features/payslips/pages/MyPayslipsPage.jsx';
 import { PayslipDetailsPage } from '../features/payslips/pages/PayslipDetailsPage.jsx';
 import { ProfilePage } from '../features/profile/pages/ProfilePage.jsx';
+import { HolidaysPage } from '../features/settings/pages/HolidaysPage.jsx';
 import { SettingsPage } from '../features/settings/pages/SettingsPage.jsx';
 import { AuditLogPage } from '../features/audit/pages/AuditLogPage.jsx';
 import { NotFoundPage } from '../pages/NotFoundPage.jsx';
@@ -128,6 +129,17 @@ export function AppRouter() {
                   <ProfilePage />
                 </DashboardLayout>
               </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.holidays}
+          element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <HolidaysPage />
+              </DashboardLayout>
             </ProtectedRoute>
           }
         />

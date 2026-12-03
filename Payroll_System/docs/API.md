@@ -308,7 +308,28 @@ is a `YYYY-MM-DD` business date.
 | GET | `/settings?asOf=` | Resolved values and versions |
 | GET | `/settings/:key?asOf=` | One key with version history |
 | PATCH | `/settings/:key` | Create or replace a version |
-| GET | `/calendar/holidays?year=` | Authenticated holiday list |
+| GET | `/calendar/holidays?year=` | Holiday list for either role |
+
+`GET /calendar/holidays` is authenticated for both administrators and employees. `year`
+defaults to the current business year and must be between 2000 and 2100. Entries come from the
+effective `holidays` setting and include the multiplier resolved from the same `dayMultipliers`
+setting used by payroll:
+
+```json
+{
+  "year": 2026,
+  "holidays": [
+    {
+      "date": "2026-12-25",
+      "name": "Christmas Day",
+      "dayType": "regular_holiday",
+      "dayMultiplier": 2
+    }
+  ]
+}
+```
+
+This route is read-only. Holiday changes go through the admin-only `holidays` setting.
 
 Update body:
 

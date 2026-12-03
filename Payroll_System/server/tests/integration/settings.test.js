@@ -70,6 +70,25 @@ describe('settings administration', () => {
     expect(forbidden.status).toBe(403);
   });
 
+  it('serves the holiday calendar to employees with resolved multipliers', async () => {
+    const employee = await makeAccount('holidays@example.com', ROLES.USER);
+
+    const response = await request(app)
+      .get('/api/calendar/holidays?year=2026')
+      .set('Authorization', employee.header);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.year).toBe(2026);
+    expect(response.body.data.holidays).toHaveLength(7);
+    expect(
+      response.body.data.holidays.find((entry) => entry.date === '2026-12-25')
+    ).toMatchObject({
+      name: 'Christmas Day',
+      dayType: 'regular_holiday',
+      dayMultiplier: 2,
+    });
+  });
+
   it('keeps today on the old value when the change starts tomorrow', async () => {
     const admin = await makeAccount('admin@example.com', ROLES.ADMIN);
     const tomorrow = tomorrowKey();

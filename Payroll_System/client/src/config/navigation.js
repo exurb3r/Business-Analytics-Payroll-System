@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   CalendarDays,
+  CalendarHeart,
   ClipboardCheck,
   FileText,
   History,
@@ -93,6 +94,12 @@ export const NAV_ITEMS = Object.freeze([
     to: ROUTES.profile,
     icon: UserCircle,
     allowedRoles: [ROLES.USER],
+  },
+  {
+    label: 'Holidays',
+    to: ROUTES.holidays,
+    icon: CalendarHeart,
+    allowedRoles: [ROLES.ADMIN, ROLES.USER],
   },
 ]);
 

@@ -48,6 +48,13 @@ describe('router', () => {
     expect(window.location.pathname).toBe('/admin/dashboard');
   });
 
+  it('renders the unauthorized page at /unauthorized', async () => {
+    window.history.pushState({}, '', '/unauthorized');
+    render(<App />);
+
+    expect(await screen.findByText("You don't have access")).toBeInTheDocument();
+  });
+
   it('renders a 404 for an unknown path', async () => {
     window.history.pushState({}, '', '/does-not-exist');
     render(<App />);

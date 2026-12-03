@@ -2,13 +2,13 @@ import { Table } from '../../../components/ui/Table/Table.jsx';
 import { formatDate } from '../../../utils/formatDate.js';
 import { Badge } from '../../../components/ui/Badge/Badge.jsx';
 
-const DAY_TYPES = {
+export const DAY_TYPE_LABELS = Object.freeze({
   regular_holiday: 'Regular holiday',
   special_non_working: 'Special non-working',
   special_working: 'Special working',
   rest_day: 'Rest day',
   regular: 'Regular',
-};
+});
 
 export function HolidayTable({ holidays = [] }) {
   const rows = [...holidays]
@@ -22,7 +22,7 @@ export function HolidayTable({ holidays = [] }) {
       key: 'dayType',
       header: 'Day type',
       render: (row) => (
-        <Badge tone="teal">{DAY_TYPES[row.dayType] ?? row.dayType}</Badge>
+        <Badge tone="teal">{DAY_TYPE_LABELS[row.dayType] ?? row.dayType}</Badge>
       ),
     },
   ];

@@ -45,7 +45,7 @@ describe('employee navigation and landing', () => {
     });
   });
 
-  it('shows only the four employee links, with no admin navigation', async () => {
+  it('shows only the five employee links, with no admin navigation', async () => {
     render(<App />);
 
     expect(
@@ -53,7 +53,7 @@ describe('employee navigation and landing', () => {
     ).toBeInTheDocument();
 
     const nav = screen.getByRole('navigation');
-    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getAllByRole('link')).toHaveLength(5);
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'href',
       '/dashboard'
@@ -67,6 +67,10 @@ describe('employee navigation and landing', () => {
     expect(within(nav).getByRole('link', { name: 'Profile' })).toHaveAttribute(
       'href',
       '/profile'
+    );
+    expect(within(nav).getByRole('link', { name: 'Holidays' })).toHaveAttribute(
+      'href',
+      '/holidays'
     );
 
     for (const label of [
@@ -99,6 +103,12 @@ describe('employee navigation and landing', () => {
 
   it('keeps admin destinations out of the employee navigation config', () => {
     const destinations = navigationForRole('user').map((item) => item.to);
-    expect(destinations).toEqual(['/dashboard', '/attendance', '/payslips', '/profile']);
+    expect(destinations).toEqual([
+      '/dashboard',
+      '/attendance',
+      '/payslips',
+      '/profile',
+      '/holidays',
+    ]);
   });
 });

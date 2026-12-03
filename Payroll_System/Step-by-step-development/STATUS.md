@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P8 — Dashboard and Supporting Pages
-**Next task:** `PS-803` — Holidays page
+**Current phase:** P9 — Design, Accessibility, and Performance
+**Next task:** `PS-901` — Visual design audit
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -22,8 +22,8 @@ log. Task-level checkboxes live in the phase files.
 | **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Done | 2026-12-02 | 11/11 tasks; 20 P5 tests; 206 server + 25 client |
 | **P6** | `07_ADMIN_UI.md` | Done | 2026-12-03 | 13/13 tasks; 25 admin tests; browser lifecycle pass |
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
-| **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | In progress | — | PS-801/802 complete; holidays and route finalization open |
-| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Not started | — | |
+| **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
+| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | In progress | — | |
 | **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
@@ -34,13 +34,12 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-803` — Holidays page. PS-801/PS-802 are complete.
-- P7 closed on 2026-12-03: employee dashboard, self attendance, own payslips, profile, and
-  role-scoped navigation. A 375 px headless Chrome pass covered login, forced password change,
-  drawer navigation, attendance submit + pending edit, contact save, payslips, and the admin
-  route 403 with zero console errors.
-- P7 also fixed a first-login redirect race; the change-password page now re-authenticates
-  before clearing the local user and lands on `/dashboard` with a regression test.
+- Working task: `PS-901` — Visual design audit.
+- P8 closed on 2026-12-03: admin dashboard, shared holidays, cleanup, and final route/nav
+  coverage. Stat cards, current run, holidays, and audit all read server data; the dead
+  placeholder page is removed.
+- P7 remains complete: employee pages and role-scoped navigation, with a 375 px browser pass
+  and the first-login redirect regression covered.
 - Branch: `master` (no rebuild branch created).
 - Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
   P2/P5 transaction suites use an in-memory single-node replica set. The P7 browser pass used
@@ -48,7 +47,7 @@ when every task is checked and its gate checklist passes.
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
   `pnpm --filter server test && pnpm --filter client test && pnpm --filter client build` → exit 0
-  (2026-12-03; 211 server + 61 client tests; build 450.32 kB).
+  (2026-12-03; 212 server + 79 client tests; build 452.44 kB).
 
 Update this section at the start and end of every work session.
 
@@ -194,6 +193,10 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-03 | Gate P7 | full server/client suites + build | PASS | 208 server + 59 client; build 447.21 kB |
 | 2026-12-03 | PS-801 | admin dashboard integration | PASS | 3 tests; counts, latest run, safe audit, 403/422/empty |
 | 2026-12-03 | PS-802 | admin dashboard page test + build | PASS | 2 tests; lifecycle CTA, run/audit cards, empty state; build 450.32 kB |
+| 2026-12-03 | PS-803 | holidays page, nav, calendar integration | PASS | 3 page tests; employee calendar access; multiplier enrichment; build 452.45 kB |
+| 2026-12-03 | PS-804 | cleanup scan + dead surface removal | PASS | no live mock/reports/notifications; unused placeholder deleted; timer/env exceptions documented |
+| 2026-12-03 | PS-805 | route/nav finalization | PASS | 13 admin paths 403; `/unauthorized`/404; complete admin nav; canonical `/holidays` |
+| 2026-12-03 | Gate P8 | full server/client suites + build | PASS | 212 server + 79 client; build 452.44 kB |
 
 Example entry:
 
@@ -215,7 +218,7 @@ Example entry:
 | P5 | 20 P5 tests; 206 server + 25 client tests; transactional lifecycle; approved-only calculation; immutable snapshots; attendance/settings/adjustment locks; owner/admin PDF | 2026-12-02 | Buffy |
 | P6 | 206 server + 50 client tests; 25 admin tests; build 429.36 kB; browser: user + employee create, attendance, period, run calculate/approve/pay, payslip PDF; 13 routes direct+reload; 0 console errors | 2026-12-03 | Buffy |
 | P7 | 2 dashboard integration tests; 9 employee client tests; 208 server + 59 client; build 447.21 kB; 375 px Chrome 34/34 (password change, nav, attendance, profile, payslips, 403); 0 console errors | 2026-12-03 | Buffy |
-| P8 | — | — | — |
+| P8 | 212 server + 79 client; build 452.44 kB; admin dashboard + shared holidays + route matrix; no live mock surfaces | 2026-12-03 | Buffy |
 | P9 | — | — | — |
 | Release | — | — | — |
 | P10 | — | — | — |

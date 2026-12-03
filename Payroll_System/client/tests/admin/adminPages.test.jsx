@@ -12,6 +12,7 @@ import { PayslipDetailsPage } from '../../src/features/payslips/pages/PayslipDet
 import { PayPeriodsPage } from '../../src/features/payroll/pages/PayPeriodsPage.jsx';
 import { PayrollRunsPage } from '../../src/features/payroll/pages/PayrollRunsPage.jsx';
 import { RunDetailsPage } from '../../src/features/payroll/pages/RunDetailsPage.jsx';
+import { HolidaysPage } from '../../src/features/settings/pages/HolidaysPage.jsx';
 import { SettingsPage } from '../../src/features/settings/pages/SettingsPage.jsx';
 import { UsersPage } from '../../src/features/users/pages/UsersPage.jsx';
 
@@ -39,6 +40,7 @@ const CASES = [
   { name: 'run details', route: '/admin/payroll/:runId', path: `/admin/payroll/${ID}`, element: <RunDetailsPage />, heading: 'Payroll run' },
   { name: 'all payslips', route: '/admin/payslips', path: '/admin/payslips', element: <AllPayslipsPage />, heading: 'Payslips' },
   { name: 'settings', route: '/admin/settings', path: '/admin/settings', element: <SettingsPage />, heading: 'Settings' },
+  { name: 'holidays', route: '/holidays', path: '/holidays', element: <HolidaysPage />, heading: 'Holidays' },
   { name: 'audit log', route: '/admin/audit', path: '/admin/audit', element: <AuditLogPage />, heading: 'Audit log' },
   { name: 'payslip details', route: '/payslips/:id', path: `/payslips/${ID}`, element: <PayslipDetailsPage />, heading: 'Payslip' },
 ];

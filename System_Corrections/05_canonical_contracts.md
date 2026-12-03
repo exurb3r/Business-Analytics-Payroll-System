@@ -950,6 +950,7 @@ Only `VITE_*` variables are exposed to the browser. Never put secrets there.
 | `/attendance` | U | My attendance |
 | `/payslips` | U | My payslips |
 | `/payslips/:id` | Owner or admin | Payslip detail |
+| `/holidays` | Auth | Holidays |
 | `/admin/dashboard` | A | Admin dashboard |
 | `/admin/users` | A | Users/roles |
 | `/admin/employees` | A | Employees |

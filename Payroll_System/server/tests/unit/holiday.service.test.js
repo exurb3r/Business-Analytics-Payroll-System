@@ -78,6 +78,10 @@ describe('holiday resolution', () => {
 
     expect(holidays).toHaveLength(7);
     expect(holidays.map((entry) => entry.date)).toContain('2026-12-25');
+    expect(holidays.find((entry) => entry.date === '2026-12-25')).toMatchObject({
+      dayType: 'regular_holiday',
+      dayMultiplier: 2,
+    });
   });
 
   it('persists the resolved day type when approving attendance', async () => {

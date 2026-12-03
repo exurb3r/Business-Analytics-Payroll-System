@@ -28,7 +28,10 @@ export async function resolveDayType({ dateKey, schedule }) {
 
 export async function getHolidaysForYear(year) {
   const { values } = await resolveSettings(`${year}-12-31`);
-  return (values.holidays ?? []).filter((entry) =>
-    String(entry.date).startsWith(`${year}-`)
-  );
+  return (values.holidays ?? [])
+    .filter((entry) => String(entry.date).startsWith(`${year}-`))
+    .map((entry) => ({
+      ...entry,
+      dayMultiplier: values.dayMultipliers[entry.dayType] ?? 1,
+    }));
 }
