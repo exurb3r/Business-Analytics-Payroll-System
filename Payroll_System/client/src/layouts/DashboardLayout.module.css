@@ -1,0 +1,26 @@
+.shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.main {
+  min-width: 0;
+}
+
+.content {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    padding: var(--space-4);
+  }
+}

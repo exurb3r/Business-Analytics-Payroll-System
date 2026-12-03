@@ -1,18 +1,79 @@
+import {
+  CalendarDays,
+  ClipboardCheck,
+  FileText,
+  History,
+  LayoutDashboard,
+  PlayCircle,
+  Settings,
+  UserRound,
+  Users,
+  WalletCards,
+} from 'lucide-react';
 import { ROUTES } from './routes.js';
 import { ROLES } from './roles.js';
 
-// Every item carries its allowed roles so the sidebar and route guards share one source of truth.
 export const NAV_ITEMS = Object.freeze([
-  Object.freeze({
+  {
     label: 'Dashboard',
     to: ROUTES.dashboard,
-    allowedRoles: Object.freeze([ROLES.ADMIN, ROLES.USER]),
-  }),
-  Object.freeze({
+    icon: LayoutDashboard,
+    allowedRoles: [ROLES.ADMIN, ROLES.USER],
+  },
+  {
     label: 'Users',
     to: ROUTES.admin.users,
-    allowedRoles: Object.freeze([ROLES.ADMIN]),
-  }),
+    icon: Users,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Employees',
+    to: ROUTES.admin.employees,
+    icon: UserRound,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Attendance',
+    to: ROUTES.admin.attendance,
+    icon: ClipboardCheck,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Pay periods',
+    to: ROUTES.admin.payPeriods,
+    icon: CalendarDays,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Payroll runs',
+    to: ROUTES.admin.payroll,
+    icon: PlayCircle,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Payslips',
+    to: ROUTES.admin.payslips,
+    icon: FileText,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Settings',
+    to: ROUTES.admin.settings,
+    icon: Settings,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'Audit log',
+    to: ROUTES.admin.audit,
+    icon: History,
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    label: 'My payslips',
+    to: ROUTES.payslips,
+    icon: WalletCards,
+    allowedRoles: [ROLES.USER],
+  },
 ]);
 
 export function navigationForRole(role) {

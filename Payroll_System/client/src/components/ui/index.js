@@ -5,6 +5,7 @@ export { Checkbox } from './Checkbox/Checkbox.jsx';
 export { DatePicker } from './DatePicker/DatePicker.jsx';
 export { Input } from './Input/Input.jsx';
 export { Modal } from './Modal/Modal.jsx';
+export { MoneyInput } from './MoneyInput/MoneyInput.jsx';
 export { Pagination } from './Pagination/Pagination.jsx';
 export { Select } from './Select/Select.jsx';
 export { Skeleton } from './Skeleton/Skeleton.jsx';

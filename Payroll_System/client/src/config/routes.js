@@ -17,6 +17,7 @@ export const ROUTES = Object.freeze({
     employeeNew: '/admin/employees/new',
     employeeDetails: (id) => `/admin/employees/${id}`,
     attendance: '/admin/attendance',
+    payPeriods: '/admin/pay-periods',
     payroll: '/admin/payroll',
     runDetails: (runId) => `/admin/payroll/${runId}`,
     payslips: '/admin/payslips',

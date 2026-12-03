@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P5 — Pay periods, runs, and payslips
-**Next task:** `PS-501` — Pay period model and admin API
+**Current phase:** P6 — Admin UI
+**Next task:** `PS-601` — App shell, navigation, and design tokens
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -19,8 +19,8 @@ log. Task-level checkboxes live in the phase files.
 | **P2** | `03_EMPLOYEES.md` | Done | 2026-12-02 | 6/6 tasks; 25 P2 tests; 109 server tests |
 | **P3** | `04_ATTENDANCE.md` | Done | 2026-12-02 | 8/8 tasks; 36 P3 tests; 145 server + 25 client |
 | **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Done | 2026-12-02 | 9/9 tasks; 41 P4 tests; 186 server + 25 client |
-| **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | In progress | — | |
-| **P6** | `07_ADMIN_UI.md` | Not started | — | |
+| **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Done | 2026-12-02 | 11/11 tasks; 20 P5 tests; 206 server + 25 client |
+| **P6** | `07_ADMIN_UI.md` | In progress | — | |
 | **P7** | `08_EMPLOYEE_UI.md` | Not started | — | |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Not started | — | |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Not started | — | |
@@ -34,13 +34,13 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-501` — Pay period model and admin API.
+- Working task: `PS-601` — App shell, navigation, and design tokens.
 - Branch: `master` (no rebuild branch created).
 - Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
-  P2 employee integration tests use an in-memory single-node replica set for transactions. The
-  P1 seed smoke used a disposable `payroll_p1_seed` database, since dropped.
+  P2/P5 transaction suites use an in-memory single-node replica set. The P1 seed smoke used a
+  disposable `payroll_p1_seed` database, since dropped.
 - Last green command: `pnpm --filter server test && pnpm --filter client test` → exit 0
-  (2026-12-02; 186 server + 25 client tests).
+  (2026-12-02; 206 server + 25 client tests).
 
 Update this section at the start and end of every work session.
 
@@ -149,6 +149,18 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-02 | PS-408 | payroll calculator fixtures | PASS | 13 tests; canonical net 136250 |
 | 2026-12-02 | PS-409 | `docs/PAYROLL-RULES.md` review | PASS | formulas map to named tests |
 | 2026-12-02 | Gate P4 | `pnpm --filter server test && pnpm --filter client test` | PASS | 186 server + 25 client tests |
+| 2026-12-02 | PS-501 | pay period integration | PASS | 3 tests; overlap, label, close rules |
+| 2026-12-02 | PS-502 | payroll model tests | PASS | 3 tests; unique run/payslip, integer amounts, warnings |
+| 2026-12-02 | PS-503 | adjustment integration | PASS | 4 tests; create/cancel, lock, 403 |
+| 2026-12-02 | PS-504 | run creation/list/detail | PASS | draft, duplicate 409, period detail, pagination |
+| 2026-12-02 | PS-505 | calculate lifecycle | PASS | approved-only, idempotent, adjustments applied once |
+| 2026-12-02 | PS-506 | approve/pay lifecycle | PASS | transitions, 409s, invalid-payslip rollback |
+| 2026-12-02 | PS-507 | payslip ownership integration | PASS | owner/admin, cross-employee 404, pagination |
+| 2026-12-02 | PS-508 | payroll lock integration | PASS | attendance/settings/adjustments; unrelated dates |
+| 2026-12-02 | PS-509 | payslip PDF integration | PASS | content-type, filename, snapshot markers |
+| 2026-12-02 | PS-510 | full lifecycle and immutability | PASS | salary edit, next rate, audit, terminated employee |
+| 2026-12-02 | PS-511 | `docs/API.md` payroll review | PASS | periods, runs, adjustments, payslips, PDF |
+| 2026-12-02 | Gate P5 | `pnpm --filter server test && pnpm --filter client test` | PASS | 206 server + 25 client tests |
 
 Example entry:
 
@@ -167,7 +179,7 @@ Example entry:
 | P2 | 25 P2 tests (12 validation, 13 integration); 109 server tests in 20 files; transactional create/rollback; masked bank-reveal audit; `docs/API.md` | 2026-12-02 | Buffy |
 | P3 | 36 P3 tests (22 unit, 14 integration); 145 server + 25 client tests; one attendance collection; pure minute engine; audited review workflow | 2026-12-02 | Buffy |
 | P4 | 41 P4 tests; 186 server + 25 client tests; effective-dated settings; idempotent seed; holiday resolution; pure calculator with canonical `136250` net | 2026-12-02 | Buffy |
-| P5 | — | — | — |
+| P5 | 20 P5 tests; 206 server + 25 client tests; transactional lifecycle; approved-only calculation; immutable snapshots; attendance/settings/adjustment locks; owner/admin PDF | 2026-12-02 | Buffy |
 | P6 | — | — | — |
 | P7 | — | — | — |
 | P8 | — | — | — |
