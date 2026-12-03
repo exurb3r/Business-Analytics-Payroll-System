@@ -15,7 +15,7 @@ the production build has no oversized-chunk warning (or a documented exception).
 
 ## Tasks
 
-- [ ] **PS-901 — Visual design audit**
+- [x] **PS-901 — Visual design audit**
   Build: a page-by-page pass against the visual system.
   Files: `client/src/styles/tokens.css`, `global.css`, and any component CSS that drifted.
   Rules: paper surface dominates; teal is a secondary surface; vermilion appears once per view as
@@ -79,6 +79,19 @@ the production build has no oversized-chunk warning (or a documented exception).
   (corepack, pnpm install, env files, compose, seeds, dev) if not already present.
   Verify: manual 375 px pass on login, dashboard, attendance, payslip; docs links resolve;
   a new developer can start from the README alone.
+
+---
+
+## P9 implementation notes
+
+- PS-901 normalized empty-state actions so a visible header CTA is the only vermilion primary
+  action on list pages. Payroll runs hides its header action until a pay period exists, leaving
+  “Go to pay periods” as the setup primary. Attendance-row approval is teal secondary, not a
+  primary action per record; the users table now uses a defined right-aligned action row.
+- Payslip rate and warning-shortfall values now use `CurrencyText` instead of raw `toFixed`
+  amounts. Removed the unused legacy top-bar CSS from the old shell.
+- Computed styles confirm DM Sans body, Space Grotesk headings, paper/ink tokens, 4/6 px radii,
+  and the 3/4 px offset shadows. All route review evidence is in `STATUS.md` §5.
 
 ---
 

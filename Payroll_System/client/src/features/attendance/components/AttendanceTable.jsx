@@ -68,7 +68,7 @@ export function AttendanceTable({ rows, readOnly, onApprove, onReject, onCorrect
         return (
           <div className="inline-actions">
             {row.status === 'pending' || row.status === 'rejected' ? (
-              <Button size="sm" onClick={() => onApprove(row)}>
+              <Button size="sm" variant="secondary" onClick={() => onApprove(row)}>
                 Approve
               </Button>
             ) : null}

@@ -117,6 +117,30 @@ describe('locked attendance', () => {
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Correct' })).not.toBeInTheDocument();
   });
+
+  it('renders row approval as a secondary action', () => {
+    render(
+      <AttendanceTable
+        readOnly={false}
+        {...handlers}
+        rows={[
+          {
+            id: 'a2',
+            employee: { employeeNo: 'EMP-0001', name: 'Juan Dela Cruz' },
+            date: '2026-12-01',
+            timeIn: '08:00',
+            timeOut: '17:00',
+            minutesWorked: 480,
+            isAbsent: false,
+            status: 'pending',
+            locked: false,
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveClass('btn--secondary');
+  });
 });
 
 describe('run lifecycle actions', () => {

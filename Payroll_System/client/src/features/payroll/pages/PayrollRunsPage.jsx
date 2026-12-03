@@ -52,9 +52,9 @@ export function PayrollRunsPage() {
         title="Payroll runs"
         description="Every total here is computed by the server. Open a run to calculate, approve, or mark it paid."
         action={
-          <Button onClick={() => setCreating(true)} disabled={periodRows.length === 0}>
-            Create run
-          </Button>
+          periodRows.length > 0 ? (
+            <Button onClick={() => setCreating(true)}>Create run</Button>
+          ) : null
         }
       />
 
@@ -73,7 +73,9 @@ export function PayrollRunsPage() {
                   Go to pay periods
                 </Link>
               ) : (
-                <Button onClick={() => setCreating(true)}>Create the first run</Button>
+                <Button variant="secondary" onClick={() => setCreating(true)}>
+                  Create the first run
+                </Button>
               )
             }
           />

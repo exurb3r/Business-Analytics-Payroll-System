@@ -3,7 +3,7 @@
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
 **Current phase:** P9 — Design, Accessibility, and Performance
-**Next task:** `PS-901` — Visual design audit
+**Next task:** `PS-902` — Accessibility pass
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -23,7 +23,7 @@ log. Task-level checkboxes live in the phase files.
 | **P6** | `07_ADMIN_UI.md` | Done | 2026-12-03 | 13/13 tasks; 25 admin tests; browser lifecycle pass |
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
-| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | In progress | — | |
+| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | In progress | — | 1/6 tasks; visual audit complete |
 | **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
@@ -34,7 +34,11 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-901` — Visual design audit.
+- Working task: `PS-902` — Accessibility pass.
+- PS-901 closed on 2026-12-03. All 25 canonical routes were reviewed against the token sheet;
+  material drift was limited to duplicate empty-state primaries, per-row approval primaries,
+  raw payslip money formatting, an undefined user-row action class, and dead top-bar CSS.
+  Computed fonts, colors, radii, and shadows match the design tokens.
 - P8 closed on 2026-12-03: admin dashboard, shared holidays, cleanup, and final route/nav
   coverage. Stat cards, current run, holidays, and audit all read server data; the dead
   placeholder page is removed.
@@ -46,8 +50,9 @@ when every task is checked and its gate checklist passes.
   disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
-  `pnpm --filter server test && pnpm --filter client test && pnpm --filter client build` → exit 0
-  (2026-12-03; 212 server + 79 client tests; build 452.44 kB).
+  `pnpm --filter client test && pnpm --filter client build` → exit 0 (2026-12-03; 80 client
+  tests; build 452.63 kB). Server remains 212 tests from the P8 gate; PS-901 changed client
+  styling and copy only.
 
 Update this section at the start and end of every work session.
 
@@ -197,6 +202,21 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-03 | PS-804 | cleanup scan + dead surface removal | PASS | no live mock/reports/notifications; unused placeholder deleted; timer/env exceptions documented |
 | 2026-12-03 | PS-805 | route/nav finalization | PASS | 13 admin paths 403; `/unauthorized`/404; complete admin nav; canonical `/holidays` |
 | 2026-12-03 | Gate P8 | full server/client suites + build | PASS | 212 server + 79 client; build 452.44 kB |
+| 2026-12-03 | PS-901 | 25-route browser sweep + computed styles + client tests/build | PASS | 1 primary max; 0 overflow/exceptions; 80 tests; build 452.63 kB |
+
+### PS-901 route checklist
+
+All routes below were reviewed at 1440 px against the token sheet. Computed styles: body DM Sans,
+headings Space Grotesk, paper `rgb(239,232,221)`, ink `rgb(48,56,65)`, 4/6 px radii, 3/4 px offset
+shadows. Every application route rendered one `PageHeader`, at most one primary action, no
+horizontal overflow, and no runtime exception.
+
+| Group | Routes reviewed | Evidence |
+|---|---|---|
+| Auth/status | `/login`, `/change-password`, `/`, `/unauthorized`, `/session-expired`, `*` | login, 403, 404 browser; redirect, change-password, expired-session via code + route tests |
+| Employee | `/dashboard`, `/attendance`, `/payslips`, `/payslips/:id`, `/profile`, `/holidays` | five browser routes; shared payslip detail via code + tests |
+| Admin overview | `/admin/dashboard`, `/admin/users`, `/admin/employees`, `/admin/employees/new`, `/admin/employees/:id`, `/admin/employees/:id/edit` | browser sweep + header/CTA/overflow metrics |
+| Admin operations | `/admin/attendance`, `/admin/pay-periods`, `/admin/payroll`, `/admin/payroll/:runId`, `/admin/payslips`, `/admin/settings`, `/admin/audit` | browser sweep; run detail via code + lifecycle tests |
 
 Example entry:
 

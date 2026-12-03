@@ -140,7 +140,9 @@ export function UsersPage() {
                   Clear filters
                 </Button>
               ) : (
-                <Button onClick={() => setCreating(true)}>Create user</Button>
+                <Button variant="secondary" onClick={() => setCreating(true)}>
+                  Create user
+                </Button>
               )
             }
           />

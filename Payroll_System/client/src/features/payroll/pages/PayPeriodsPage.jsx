@@ -80,7 +80,11 @@ export function PayPeriodsPage() {
           <EmptyState
             title={`No pay periods in ${year}`}
             description="Create the calendar before attendance and payroll runs can use it."
-            action={<Button onClick={() => setCreating(true)}>Create pay period</Button>}
+            action={
+              <Button variant="secondary" onClick={() => setCreating(true)}>
+                Create pay period
+              </Button>
+            }
           />
         ) : (
           <PayPeriodTable

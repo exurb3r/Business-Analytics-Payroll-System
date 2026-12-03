@@ -191,6 +191,7 @@ export function AttendanceReviewPage() {
                 </Button>
               ) : (
                 <Button
+                  variant="secondary"
                   onClick={() => {
                     setFormRecord(null);
                     setFormMode('create');

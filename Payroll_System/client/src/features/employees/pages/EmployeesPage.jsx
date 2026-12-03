@@ -92,7 +92,7 @@ export function EmployeesPage() {
                   Clear filters
                 </Button>
               ) : (
-                <Link className="btn btn--primary" to={ROUTES.admin.employeeNew}>
+                <Link className="btn btn--secondary" to={ROUTES.admin.employeeNew}>
                   Create employee
                 </Link>
               )

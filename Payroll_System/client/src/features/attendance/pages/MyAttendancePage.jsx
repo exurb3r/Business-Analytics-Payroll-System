@@ -114,6 +114,7 @@ export function MyAttendancePage() {
             description="Submit a day to start this month's record, or widen the date range."
             action={
               <Button
+                variant="secondary"
                 onClick={openCreate}
                 disabled={Boolean(lockMessage)}
               >

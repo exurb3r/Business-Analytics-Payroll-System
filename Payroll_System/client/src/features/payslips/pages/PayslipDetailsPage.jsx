@@ -29,7 +29,12 @@ function LineTable({ caption, lines, emptyText, prefix }) {
           <span className="field__hint">
             {line.code}
             {line.minutes !== undefined ? ` · ${line.minutes} min` : ''}
-            {line.rateMinor !== undefined ? ` · rate ${(line.rateMinor / 100).toFixed(2)}` : ''}
+            {line.rateMinor !== undefined ? (
+              <>
+                {' · rate '}
+                <CurrencyText minor={line.rateMinor} />
+              </>
+            ) : null}
           </span>
         </div>
       ),
@@ -132,9 +137,13 @@ export function PayslipDetailsPage() {
                   {payslip.warnings.map((warning, index) => (
                     <li key={`${warning.code}-${index}`}>
                       {warning.message}
-                      {warning.shortfallMinor !== undefined
-                        ? ` (shortfall ${(warning.shortfallMinor / 100).toFixed(2)})`
-                        : ''}
+                      {warning.shortfallMinor !== undefined ? (
+                        <>
+                          {' (shortfall '}
+                          <CurrencyText minor={warning.shortfallMinor} />
+                          {')'}
+                        </>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
