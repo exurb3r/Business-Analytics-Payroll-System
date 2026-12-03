@@ -49,7 +49,7 @@ function periodSummary(period) {
   };
 }
 
-export function runDto(run, { payslipCount } = {}) {
+export function runDto(run, { payslipCount, warningsCount } = {}) {
   const period = run.periodId && run.periodId.label ? run.periodId : null;
   return {
     id: String(run._id),
@@ -70,6 +70,7 @@ export function runDto(run, { payslipCount } = {}) {
     createdAt: run.createdAt ?? null,
     updatedAt: run.updatedAt ?? null,
     ...(payslipCount === undefined ? {} : { payslipCount }),
+    ...(warningsCount === undefined ? {} : { warningsCount }),
   };
 }
 
@@ -161,8 +162,11 @@ export async function listRuns(query) {
 
 export async function getRun(id) {
   const run = await loadRun(id);
-  const payslipCount = await Payslip.countDocuments({ runId: run._id });
-  return runDto(run, { payslipCount });
+  const [payslipCount, warningsCount] = await Promise.all([
+    Payslip.countDocuments({ runId: run._id }),
+    Payslip.countDocuments({ runId: run._id, 'warnings.0': { $exists: true } }),
+  ]);
+  return runDto(run, { payslipCount, warningsCount });
 }
 
 async function loadInputs(period) {

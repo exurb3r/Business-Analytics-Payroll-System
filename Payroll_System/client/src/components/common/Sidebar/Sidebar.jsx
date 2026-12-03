@@ -59,7 +59,7 @@ export function Sidebar({ items, open, onClose }) {
         id="app-sidebar"
         ref={asideRef}
         className={`${styles.sidebar} ${open ? styles.open : ''}`}
-        aria-label="Admin navigation"
+        aria-label="Main navigation"
       >
         <div className={styles.brandRow}>
           <Link className={styles.brand} to={ROUTES.dashboard} onClick={onClose}>

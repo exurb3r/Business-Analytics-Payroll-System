@@ -767,7 +767,7 @@ Create payload:
 | POST | `/attendance/me` | U | `{ date, timeIn, timeOut, breakMinutes, isAbsent, note }` |
 | PATCH | `/attendance/me/:id` | U (pending only) | partial |
 | GET | `/attendance?date=&from=&to=&employeeId=&status=&page=&limit=` | A | — |
-| POST | `/attendance` | A | employeeId + attendance body; creates approved |
+| POST | `/attendance` | A | employeeId + attendance body (+ optional `dayType`, `dayMultiplier`); creates approved |
 | PATCH | `/attendance/:id` | A | override; audited |
 | PATCH | `/attendance/:id/approve` | A | — |
 | PATCH | `/attendance/:id/reject` | A | `{ note }` |
@@ -941,13 +941,15 @@ Only `VITE_*` variables are exposed to the browser. Never put secrets there.
 | `/profile` | Auth | Own profile |
 | `/attendance` | U | My attendance |
 | `/payslips` | U | My payslips |
-| `/payslips/:id` | U (owner) | Payslip detail |
+| `/payslips/:id` | Owner or admin | Payslip detail |
 | `/admin/dashboard` | A | Admin dashboard |
 | `/admin/users` | A | Users/roles |
 | `/admin/employees` | A | Employees |
 | `/admin/employees/new` | A | Create employee |
-| `/admin/employees/:id` | A | Employee detail/edit |
+| `/admin/employees/:id` | A | Employee detail |
+| `/admin/employees/:id/edit` | A | Employee edit |
 | `/admin/attendance` | A | Attendance review |
+| `/admin/pay-periods` | A | Pay periods |
 | `/admin/payroll` | A | Payroll runs |
 | `/admin/payroll/:runId` | A | Run details/payslips |
 | `/admin/payslips` | A | All payslips |

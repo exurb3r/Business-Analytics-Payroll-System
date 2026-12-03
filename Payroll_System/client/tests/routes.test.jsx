@@ -19,14 +19,14 @@ vi.mock('../src/features/auth/api/auth.api.js', () => ({
 }));
 
 describe('router', () => {
-  it('redirects the root path to the dashboard', async () => {
+  it('redirects an admin from the root path to the admin dashboard', async () => {
     window.history.pushState({}, '', '/');
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: 'Dashboard' })
+      await screen.findByRole('heading', { name: 'Admin dashboard' })
     ).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/dashboard');
+    expect(window.location.pathname).toBe('/admin/dashboard');
   });
 
   it('renders a 404 for an unknown path', async () => {

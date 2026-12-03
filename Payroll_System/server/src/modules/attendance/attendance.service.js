@@ -14,6 +14,10 @@ import { buildMeta, parsePagination } from '../../shared/utils/pagination.js';
 import { computeMinutes } from './attendance.calculator.js';
 import { resolveDayType } from '../settings/holiday.service.js';
 import { assertPeriodEditable } from '../payroll/payroll.lock.js';
+import { PayPeriod, periodDateKey } from '../payroll/payPeriod.model.js';
+import { PayrollRun } from '../payroll/payrollRun.model.js';
+import { LOCKING_PAYROLL_STATUSES } from '../../shared/constants/payrollStatus.js';
+import { utcMidnight } from '../../shared/utils/dates.js';
 import * as repository from './attendance.repository.js';
 
 function auditFields(actor) {
@@ -24,10 +28,21 @@ function auditFields(actor) {
   };
 }
 
-function attendanceDto(record) {
+function attendanceDto(record, employee = null, lock = null) {
   return {
     id: String(record._id),
     employeeId: String(record.employeeId),
+    ...(employee
+      ? {
+          employee: {
+            id: String(employee._id),
+            employeeNo: employee.employeeNo,
+            name: [employee.firstName, employee.middleName, employee.lastName]
+              .filter(Boolean)
+              .join(' '),
+          },
+        }
+      : {}),
     date: record.dateKey,
     timeIn: record.timeIn ?? null,
     timeOut: record.timeOut ?? null,
@@ -47,6 +62,56 @@ function attendanceDto(record) {
     note: record.note ?? '',
     createdAt: record.createdAt ?? null,
     updatedAt: record.updatedAt ?? null,
+    ...(lock
+      ? { locked: Boolean(lock.locked), lockedReason: lock.reason ?? '' }
+      : {}),
+  };
+}
+
+async function lockResolverForRange(fromKey, toKey) {
+  const periods = await PayPeriod.find({
+    startDate: { $lte: utcMidnight(toKey) },
+    endDate: { $gte: utcMidnight(fromKey) },
+  }).lean();
+
+  const periodIds = periods.map((period) => period._id);
+  const runs =
+    periodIds.length === 0
+      ? []
+      : await PayrollRun.find({
+          periodId: { $in: periodIds },
+          status: { $in: LOCKING_PAYROLL_STATUSES },
+        })
+          .select('periodId status')
+          .lean();
+  const runByPeriod = new Map(
+    runs.map((run) => [String(run.periodId), run])
+  );
+
+  return function lockFor(dateKey) {
+    const period = periods.find(
+      (row) =>
+        periodDateKey(row.startDate) <= dateKey &&
+        dateKey <= periodDateKey(row.endDate)
+    );
+    if (!period) return { locked: false, reason: '' };
+
+    if (period.status === 'closed') {
+      return {
+        locked: true,
+        reason: 'Pay period is closed (PERIOD_CLOSED); its inputs cannot change.',
+      };
+    }
+
+    const run = runByPeriod.get(String(period._id));
+    if (run) {
+      return {
+        locked: true,
+        reason: `Locked by payroll run ${String(run._id)} (${run.status}).`,
+      };
+    }
+
+    return { locked: false, reason: '' };
   };
 }
 
@@ -267,8 +332,29 @@ export async function listAll(query) {
     repository.countAttendance(filter),
   ]);
 
+  const employeeIds = [...new Set(items.map((row) => String(row.employeeId)))];
+  const employees =
+    employeeIds.length === 0
+      ? []
+      : await Employee.find({ _id: { $in: employeeIds } })
+          .select('employeeNo firstName middleName lastName')
+          .lean();
+  const employeeById = new Map(
+    employees.map((employee) => [String(employee._id), employee])
+  );
+  const lockFor = await lockResolverForRange(
+    query.date ?? query.from,
+    query.date ?? query.to
+  );
+
   return {
-    items: items.map(attendanceDto),
+    items: items.map((row) =>
+      attendanceDto(
+        row,
+        employeeById.get(String(row.employeeId)) ?? null,
+        lockFor(row.dateKey)
+      )
+    ),
     meta: buildMeta(total, page, limit),
   };
 }
@@ -300,7 +386,9 @@ export async function createForEmployee(input, actor) {
     approvedAt: new Date(),
   });
   applyInput(record, input, employee);
-  await applyResolvedDayType(record, employee);
+  if (input.dayType === undefined && input.dayMultiplier === undefined) {
+    await applyResolvedDayType(record, employee);
+  }
 
   try {
     await record.save();

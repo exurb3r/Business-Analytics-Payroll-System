@@ -88,6 +88,8 @@ export const adminAttendanceCreateSchema = z
     employeeId: objectIdSchema,
     date: dateKeySchema,
     ...attendanceFields,
+    dayType: z.enum([...ALL_DAY_TYPES]).optional(),
+    dayMultiplier: z.number().min(1).optional(),
   })
   .strict()
   .superRefine(requireTimes);

@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   CalendarDays,
   ClipboardCheck,
   FileText,
@@ -6,6 +7,7 @@ import {
   LayoutDashboard,
   PlayCircle,
   Settings,
+  UserCircle,
   UserRound,
   Users,
   WalletCards,
@@ -16,9 +18,9 @@ import { ROLES } from './roles.js';
 export const NAV_ITEMS = Object.freeze([
   {
     label: 'Dashboard',
-    to: ROUTES.dashboard,
+    to: ROUTES.admin.dashboard,
     icon: LayoutDashboard,
-    allowedRoles: [ROLES.ADMIN, ROLES.USER],
+    allowedRoles: [ROLES.ADMIN],
   },
   {
     label: 'Users',
@@ -69,9 +71,27 @@ export const NAV_ITEMS = Object.freeze([
     allowedRoles: [ROLES.ADMIN],
   },
   {
+    label: 'Dashboard',
+    to: ROUTES.dashboard,
+    icon: LayoutDashboard,
+    allowedRoles: [ROLES.USER],
+  },
+  {
+    label: 'My attendance',
+    to: ROUTES.attendance,
+    icon: CalendarClock,
+    allowedRoles: [ROLES.USER],
+  },
+  {
     label: 'My payslips',
     to: ROUTES.payslips,
     icon: WalletCards,
+    allowedRoles: [ROLES.USER],
+  },
+  {
+    label: 'Profile',
+    to: ROUTES.profile,
+    icon: UserCircle,
     allowedRoles: [ROLES.USER],
   },
 ]);

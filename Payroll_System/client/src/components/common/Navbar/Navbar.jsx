@@ -25,7 +25,7 @@ export function Navbar({
       </button>
 
       <div className={styles.context}>
-        <span className={styles.eyebrow}>Admin workspace</span>
+        <span className={styles.eyebrow}>Payroll workspace</span>
         <span className={styles.session}>
           {email}
           <Badge tone={role === 'admin' ? 'ink' : 'muted'}>{role}</Badge>

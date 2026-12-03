@@ -182,13 +182,15 @@ export function UsersPage() {
         open={Boolean(action)}
         title={action?.type === 'role' ? 'Change role?' : 'Change account status?'}
         description={
-          action?.type === 'role'
-            ? `${action.user.email} will become ${
-                action.user.role === 'admin' ? 'an employee' : 'an admin'
-              }.`
-            : action?.user.isActive
-              ? `${action.user.email} will be signed out and cannot sign in.`
-              : `${action.user.email} will be able to sign in again.`
+          !action
+            ? undefined
+            : action.type === 'role'
+              ? `${action.user.email} will become ${
+                  action.user.role === 'admin' ? 'an employee' : 'an admin'
+                }.`
+              : action.user.isActive
+                ? `${action.user.email} will be signed out and cannot sign in.`
+                : `${action.user.email} will be able to sign in again.`
         }
         confirmLabel={action?.type === 'role' ? 'Change role' : 'Confirm'}
         variant={action?.type === 'status' && action?.user.isActive ? 'danger' : 'primary'}

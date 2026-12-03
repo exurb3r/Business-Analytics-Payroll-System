@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P6 — Admin UI
-**Next task:** `PS-601` — App shell, navigation, and design tokens
+**Current phase:** P7 — Employee UI
+**Next task:** `PS-701` — Employee dashboard endpoint and page
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -20,8 +20,8 @@ log. Task-level checkboxes live in the phase files.
 | **P3** | `04_ATTENDANCE.md` | Done | 2026-12-02 | 8/8 tasks; 36 P3 tests; 145 server + 25 client |
 | **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Done | 2026-12-02 | 9/9 tasks; 41 P4 tests; 186 server + 25 client |
 | **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Done | 2026-12-02 | 11/11 tasks; 20 P5 tests; 206 server + 25 client |
-| **P6** | `07_ADMIN_UI.md` | In progress | — | |
-| **P7** | `08_EMPLOYEE_UI.md` | Not started | — | |
+| **P6** | `07_ADMIN_UI.md` | Done | 2026-12-03 | 13/13 tasks; 25 admin tests; browser lifecycle pass |
+| **P7** | `08_EMPLOYEE_UI.md` | In progress | — | |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Not started | — | |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Not started | — | |
 | **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
@@ -34,13 +34,17 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-601` — App shell, navigation, and design tokens.
+- Working task: `PS-701` — Employee dashboard endpoint and page.
+- P6 closed on 2026-12-03: headless Chrome walked login → user → employee → attendance →
+  period → run calculate/approve/pay → payslip/PDF, then direct-linked and reloaded all
+  13 routes with zero console errors.
 - Branch: `master` (no rebuild branch created).
 - Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
   P2/P5 transaction suites use an in-memory single-node replica set. The P1 seed smoke used a
   disposable `payroll_p1_seed` database, since dropped.
-- Last green command: `pnpm --filter server test && pnpm --filter client test` → exit 0
-  (2026-12-02; 206 server + 25 client tests).
+- Last green command:
+  `pnpm --filter server test && pnpm --filter client test && pnpm --filter client build` → exit 0
+  (2026-12-03; 206 server + 50 client tests; build 429.36 kB).
 
 Update this section at the start and end of every work session.
 
@@ -81,6 +85,7 @@ These are already decided; do not re-litigate without a written reason.
 | D-13 | P1 integration tests use standalone `MongoMemoryServer`; ReplSet is reserved for transaction suites | `02_AUTH_AND_USERS.md` PS-112 |
 | D-14 | Password change revokes the session; the client re-authenticates with the new password before continuing | `02_AUTH_AND_USERS.md` PS-111 |
 | D-15 | Settings writes cannot check payroll locks until payroll runs exist; the guard is wired in `PS-508` alongside the attendance lock | `05_SETTINGS_AND_CALCULATOR.md` PS-403 |
+| D-16 | Admin attendance rows carry a server-computed employee summary and lock state; admin create accepts explicit `dayType` / `dayMultiplier` | `07_ADMIN_UI.md` PS-606 |
 
 New decisions go here with an ID, date, reason, and the file updated. If a decision changes a
 contract, update `../../System_Corrections/05_canonical_contracts.md` too.
@@ -161,6 +166,19 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-02 | PS-510 | full lifecycle and immutability | PASS | salary edit, next rate, audit, terminated employee |
 | 2026-12-02 | PS-511 | `docs/API.md` payroll review | PASS | periods, runs, adjustments, payslips, PDF |
 | 2026-12-02 | Gate P5 | `pnpm --filter server test && pnpm --filter client test` | PASS | 206 server + 25 client tests |
+| 2026-12-03 | PS-601 | client build + route smoke | PASS | admin shell, nav source, drawer, real pages wired |
+| 2026-12-03 | PS-602 | admin route smoke | PASS | fixed null-action crash in UsersPage |
+| 2026-12-03 | PS-603 | employee list route smoke | PASS | search, status, pagination, distinct states |
+| 2026-12-03 | PS-604 | `parseMoneyInput` test | PASS | `26000` → `2600000`; 422 field mapping |
+| 2026-12-03 | PS-605 | employee detail/edit route smoke | PASS | audited reveal; status confirmations |
+| 2026-12-03 | PS-606 | attendance page smoke + locked-row test | PASS | API names, URL filters, lock reasons |
+| 2026-12-03 | PS-607 | pay periods route smoke | PASS | create/close; server error surfaces |
+| 2026-12-03 | PS-608 | payroll runs route smoke | PASS | server totals; duplicate 409 inline |
+| 2026-12-03 | PS-609 | lifecycle action tests | PASS | draft/calculated/approved/paid visibility |
+| 2026-12-03 | PS-610 | payslips + shared detail route smoke | PASS | URL filters; server amounts only |
+| 2026-12-03 | PS-611 | settings route smoke | PASS | JSON syntax guard; version history |
+| 2026-12-03 | PS-612 | audit route smoke | PASS | filters; snapshots; no edit controls |
+| 2026-12-03 | PS-613 | admin/client suites + build + headless Chrome walkthrough | PASS | 25 admin + 50 client; build; full lifecycle; 13 routes direct+reload; 0 console errors |
 
 Example entry:
 
@@ -180,7 +198,7 @@ Example entry:
 | P3 | 36 P3 tests (22 unit, 14 integration); 145 server + 25 client tests; one attendance collection; pure minute engine; audited review workflow | 2026-12-02 | Buffy |
 | P4 | 41 P4 tests; 186 server + 25 client tests; effective-dated settings; idempotent seed; holiday resolution; pure calculator with canonical `136250` net | 2026-12-02 | Buffy |
 | P5 | 20 P5 tests; 206 server + 25 client tests; transactional lifecycle; approved-only calculation; immutable snapshots; attendance/settings/adjustment locks; owner/admin PDF | 2026-12-02 | Buffy |
-| P6 | — | — | — |
+| P6 | 206 server + 50 client tests; 25 admin tests; build 429.36 kB; browser: user + employee create, attendance, period, run calculate/approve/pay, payslip PDF; 13 routes direct+reload; 0 console errors | 2026-12-03 | Buffy |
 | P7 | — | — | — |
 | P8 | — | — | — |
 | P9 | — | — | — |

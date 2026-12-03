@@ -198,7 +198,10 @@ Submit body:
 
 Response fields: `id`, `employeeId`, `date`, `timeIn`, `timeOut`, `breakMinutes`, `isAbsent`,
 `minutesWorked`, `lateMinutes`, `undertimeMinutes`, `overtimeMinutes`, `nightDiffMinutes`,
-`dayType`, `dayMultiplier`, `status`, `source`, `approvedBy`, `approvedAt`, `note`.
+`dayType`, `dayMultiplier`, `status`, `source`, `approvedBy`, `approvedAt`, `note`. Admin list
+rows also include `employee: { id, employeeNo, name }`, so clients never need a client-side join
+for employee names, plus `locked` and `lockedReason` when the containing period is closed or its
+run is `calculated`, `approved`, or `paid`.
 
 ### Admin routes
 
@@ -210,9 +213,10 @@ Response fields: `id`, `employeeId`, `date`, `timeIn`, `timeOut`, `breakMinutes`
 | PATCH | `/attendance/:id/approve` | Approve a pending/rejected row |
 | PATCH | `/attendance/:id/reject` | Reject with `{ "note": "…" }` |
 
-Admin create body is the employee submit body plus `employeeId`. It stores `source: admin`,
-`status: approved`, and the caller as `approvedBy`/`approvedAt`. A duplicate employee/date
-returns `409 DUPLICATE`.
+Admin create body is the employee submit body plus `employeeId` and optional `dayType` /
+`dayMultiplier` (`>= 1`). With neither day field the server resolves the schedule/holiday day
+type; explicit values are stored as given. It stores `source: admin`, `status: approved`, and the
+caller as `approvedBy`/`approvedAt`. A duplicate employee/date returns `409 DUPLICATE`.
 
 Admin override accepts the same partial fields plus `dayType` and `dayMultiplier` (`>= 1`),
 recomputes minutes, sets the row to `approved`, and writes `attendance.override`. Approve and
@@ -272,7 +276,7 @@ Admin only. A period has at most one run.
 |---|---|---|
 | GET | `/payroll/runs?periodId=&status=&page=&limit=` | Includes period label and totals |
 | POST | `/payroll/runs` | `{ periodId }` → `draft` |
-| GET | `/payroll/runs/:runId` | Run, period, totals, `payslipCount` |
+| GET | `/payroll/runs/:runId` | Run, period, totals, `payslipCount`, `warningsCount` |
 | POST | `/payroll/runs/:runId/calculate` | `draft`/`calculated` → `calculated` |
 | POST | `/payroll/runs/:runId/approve` | `calculated` → `approved` |
 | POST | `/payroll/runs/:runId/pay` | `approved` → `paid` |
@@ -340,6 +344,18 @@ are integer minor units. The response is a snapshot, not a live recalculation:
 `Content-Disposition: attachment; filename="payslip-<periodLabel>-<employeeNo>.pdf"`. It renders
 the stored snapshot only and never reads current salary or bank data. Errors before streaming use
 the JSON envelope; a failure after streaming destroys the response.
+
+## Audit log
+
+Admin only and append-only. There are no update or delete routes.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/audit?actorId=&action=&entity=&from=&to=&page=&limit=` | Filtered, newest first |
+
+Rows return `id`, `actor: { id, email }`, `action`, `entity`, `entityId`, `before`, `after`,
+`ip`, `requestId`, `createdAt`. `from`/`to` are `YYYY-MM-DD` business dates. Bank reveal rows are
+written with masked account values; decrypted numbers never enter the audit collection.
 
 ## Payroll locks
 

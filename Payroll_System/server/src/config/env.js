@@ -79,4 +79,5 @@ export const env = Object.freeze({
   bankEncryptionKey: encryptionKey(required('BANK_ENCRYPTION_KEY')),
   adminEmail: optional('ADMIN_EMAIL', ''),
   adminPassword: optional('ADMIN_PASSWORD', ''),
+  employeeSeedPassword: optional('EMPLOYEE_SEED_PASSWORD', ''),
 });

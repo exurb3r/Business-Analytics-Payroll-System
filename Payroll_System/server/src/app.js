@@ -20,6 +20,7 @@ import payPeriodRoutes from './modules/payroll/payPeriod.routes.js';
 import payrollRoutes from './modules/payroll/payroll.routes.js';
 import payslipRoutes from './modules/payslips/payslip.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
+import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use('/api/pay-periods', payPeriodRoutes);
 app.use('/api/payroll', payrollRoutes);
 app.use('/api/payslips', payslipRoutes);
 app.use('/api/audit', auditRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

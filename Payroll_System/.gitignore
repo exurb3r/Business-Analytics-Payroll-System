@@ -12,3 +12,5 @@ Thumbs.db
 
 # mongodb-memory-server binary cache (CI)
 .mongodb-binaries/
+
+.tmp-p7

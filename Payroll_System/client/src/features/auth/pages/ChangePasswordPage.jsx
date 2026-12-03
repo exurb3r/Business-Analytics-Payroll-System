@@ -29,12 +29,13 @@ export function ChangePasswordPage() {
     setLoading(true);
     try {
       await changePassword(values);
-      // The server revokes the session, so obtain a fresh cookie session.
-      clearSession();
+      // The server revokes the old session. Sign in again before clearing the
+      // local user, otherwise the route guard briefly redirects through login.
       try {
         await login({ email: user.email, password: values.newPassword });
         navigate(next, { replace: true });
       } catch {
+        clearSession();
         navigate(`${ROUTES.login}?changed=1`, { replace: true });
       }
     } catch (requestError) {

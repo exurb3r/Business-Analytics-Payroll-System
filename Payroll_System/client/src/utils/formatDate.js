@@ -13,6 +13,12 @@ const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
   timeZone: 'Asia/Manila',
 });
+const DATE_KEY_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Asia/Manila',
+});
 
 export function formatDate(value) {
   if (!value) return '—';
@@ -27,6 +33,14 @@ export function formatDateTime(value) {
   if (!value) return '—';
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : DATE_TIME_FORMAT.format(date);
+}
+
+export function todayKey() {
+  return DATE_KEY_FORMAT.format(new Date());
+}
+
+export function monthStartKey() {
+  return `${todayKey().slice(0, 7)}-01`;
 }
 
 export function toDateInputValue(value) {

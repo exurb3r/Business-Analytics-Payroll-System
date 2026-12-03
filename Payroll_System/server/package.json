@@ -10,7 +10,8 @@
     "test:watch": "vitest",
     "check": "node scripts/check-syntax.js",
     "seed:admin": "node src/scripts/seed-admin.js",
-    "seed:settings": "node src/scripts/seed-settings.js"
+    "seed:settings": "node src/scripts/seed-settings.js",
+    "seed:employees": "node src/scripts/seed-employees.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

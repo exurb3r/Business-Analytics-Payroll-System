@@ -1,6 +1,12 @@
 import { api } from '../../../lib/apiClient.js';
 
 export const employeeApi = {
+  me() {
+    return api.get('/employees/me');
+  },
+  updateMe(body) {
+    return api.patch('/employees/me', body);
+  },
   list(params) {
     return api.getList('/employees', { params });
   },

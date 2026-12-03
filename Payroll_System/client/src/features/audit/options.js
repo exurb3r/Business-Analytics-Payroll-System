@@ -1,0 +1,32 @@
+export const AUDIT_ACTIONS = Object.freeze([
+  'user.role.update',
+  'user.status.update',
+  'employee.create',
+  'employee.update',
+  'employee.salary.update',
+  'employee.status.update',
+  'employee.bank.reveal',
+  'attendance.create',
+  'attendance.approve',
+  'attendance.reject',
+  'attendance.override',
+  'payroll.period.create',
+  'payroll.period.close',
+  'payroll.create',
+  'payroll.calculate',
+  'payroll.approve',
+  'payroll.pay',
+  'payroll.adjustment.create',
+  'payroll.adjustment.cancel',
+  'settings.update',
+]);
+
+export const AUDIT_ENTITIES = Object.freeze([
+  'users',
+  'employees',
+  'attendance',
+  'payPeriods',
+  'payrollRuns',
+  'adjustments',
+  'settings',
+]);

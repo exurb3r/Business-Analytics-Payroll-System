@@ -39,9 +39,9 @@ export function EmployeesPage() {
         title="Employees"
         description="Employee records, pay rates, and schedules. Bank details stay hidden."
         action={
-          <Button as="link">
-            <Link to={ROUTES.admin.employeeNew}>New employee</Link>
-          </Button>
+          <Link className="btn btn--primary" to={ROUTES.admin.employeeNew}>
+            New employee
+          </Link>
         }
       />
 

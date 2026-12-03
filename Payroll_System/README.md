@@ -4,7 +4,7 @@ MERN payroll system built from `../mern-project-architecture-and-design.md` and 
 `../System_Corrections/`. The Vue prototype in `../Business Analytics Prototype/` is reference
 material only; no code is added there.
 
-**Current phase:** P6 — Admin UI. See `Step-by-step-development/STATUS.md` for the live tracker.
+**Current phase:** P7 — Employee UI. See `Step-by-step-development/STATUS.md` for the live tracker.
 
 ---
 
@@ -39,8 +39,11 @@ docker compose up -d
 # create the first admin (requires ADMIN_EMAIL and ADMIN_PASSWORD in server/.env)
 pnpm seed:admin
 
-# settings seed arrives in phase P4
+# effective-dated settings tables
 pnpm seed:settings
+
+# optional demo employees (requires EMPLOYEE_SEED_PASSWORD in server/.env)
+pnpm seed:employees
 
 # run both apps
 pnpm dev
@@ -69,6 +72,7 @@ need transactions. Payroll approval transactions need a replica set from phase P
 | `pnpm check` | `node --check` over every server source file |
 | `pnpm seed:admin` | Create the first admin (phase P1) |
 | `pnpm seed:settings` | Seed effective-dated tables (phase P4) |
+| `pnpm seed:employees` | Optional demo employees with linked logins |
 
 ---
 
