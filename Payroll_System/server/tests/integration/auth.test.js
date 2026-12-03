@@ -167,7 +167,7 @@ describe('PATCH /api/users/me/password', () => {
       .post('/api/auth/login')
       .send({ email: 'admin@example.com', password: NEW_PASSWORD });
     expect(newLogin.status).toBe(200);
-  });
+  }, 15_000);
 });
 
 describe('signup', () => {

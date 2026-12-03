@@ -4,7 +4,8 @@ MERN payroll system built from `../mern-project-architecture-and-design.md` and 
 `../System_Corrections/`. The Vue prototype in `../Business Analytics Prototype/` is reference
 material only; no code is added there.
 
-**Current phase:** P7 — Employee UI. See `Step-by-step-development/STATUS.md` for the live tracker.
+**Current phase:** P8 — Dashboard and Supporting Pages. See
+`Step-by-step-development/STATUS.md` for the live tracker.
 
 ---
 

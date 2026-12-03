@@ -16,7 +16,7 @@ admin route by URL.
 
 ## Tasks
 
-- [ ] **PS-701 — Employee dashboard endpoint and page**
+- [x] **PS-701 — Employee dashboard endpoint and page**
   Build: the personal landing page.
   Files: `server/src/modules/dashboard/dashboard.service.js`, `dashboard.controller.js`,
   `dashboard.routes.js`, `dashboard.dto.js`; mount `/api/dashboard`.
@@ -36,7 +36,7 @@ admin route by URL.
   Verify: integration test for the aggregation scoped to the actor; cross-employee data never
   appears; page renders null-safe; direct link works.
 
-- [ ] **PS-702 — My attendance**
+- [x] **PS-702 — My attendance**
   Build: submit and correct pending days.
   Files: `client/src/features/attendance/api/attendance.api.js` (extend),
   `hooks/useMyAttendance.js`, `components/MyAttendanceTable.jsx`,
@@ -52,7 +52,7 @@ admin route by URL.
   future date is blocked with the server message; cross-employee access is impossible by design
   (no id input).
 
-- [ ] **PS-703 — My payslips and payslip detail**
+- [x] **PS-703 — My payslips and payslip detail**
   Build: the employee’s pay history.
   Files: `client/src/features/payslips/hooks/useMyPayslips.js`,
   `components/PayslipCard.jsx`, `PayslipBreakdown.jsx`,
@@ -67,7 +67,7 @@ admin route by URL.
   Verify: list → detail → PDF works; a direct link to another employee's payslip renders 404;
   print preview hides chrome (final print CSS in phase 10); warnings are visible.
 
-- [ ] **PS-704 — Profile**
+- [x] **PS-704 — Profile**
   Build: own contact details, read-only employment data.
   Files: `client/src/features/profile/api/profile.api.js`,
   `hooks/useMyProfile.js`, `pages/ProfilePage.jsx`,
@@ -80,7 +80,7 @@ admin route by URL.
   Verify: contact save persists after refresh; attempts to submit protected fields are rejected
   by the client and the strict server schema; an unlinked account gets a clear 404 state.
 
-- [ ] **PS-705 — Employee ownership and mobile verification**
+- [x] **PS-705 — Employee ownership and mobile verification**
   Build: the P7 proof.
   Files: `client/tests/employee/*.test.jsx`,
   `server/tests/integration/dashboard.employee.test.js`.
@@ -93,15 +93,37 @@ admin route by URL.
 
 ---
 
+## P7 implementation notes
+
+- Reused the generic `useResource` hook; the per-feature hook files listed in the plan were not
+  needed. The shared `PayslipDetailsPage` from P6 already renders the employee breakdown, PDF,
+  print, warnings, and 404 state, so P7 added only the employee list page.
+- `GET /api/dashboard/me` returns `latestPayslip` with a `period` object (`label`, `startDate`,
+  `endDate`) plus `netMinor` and `runStatus`; the other fields match the plan. Month counts run
+  from the first of the current month through `todayKey()`.
+- The first-login flow exposed a redirect race: clearing the auth state before re-login bounced
+  through `/login?next=/change-password` and back. The page now re-authenticates first and lands
+  on `/dashboard`; `tests/employee/passwordChange.test.jsx` covers it.
+- Server integration tests cap Vitest at 4 workers because each file starts its own Mongo memory
+  server; the bcrypt-heavy auth test also allows 15 s.
+- Local seeding: `admin@example.com` plus three demo employees (temp password
+  `EmployeeDemo123!`). The 375 px browser pass used a disposable `payroll_p7_verify` database,
+  since dropped.
+- The mobile pass used empty payslip states (no payroll run in the disposable DB). Populated
+  list/detail rendering is covered by the client tests and the P6 shared-detail browser pass;
+  owner PDF access is covered by the server ownership suite.
+
+---
+
 ## Exit gate
 
-- [ ] Employee dashboard shows latest payslip, month summary, and next pay date from the API.
-- [ ] Employee can submit and correct only their own pending attendance.
-- [ ] Employee sees only their own payslips and can download the PDF.
-- [ ] Profile edits are limited to contact fields; protected fields are read-only.
-- [ ] No admin route is reachable by URL; wrong role renders 403.
-- [ ] `mustChangePassword` is enforced before any employee page.
-- [ ] Mobile layout is usable at 375 px.
+- [x] Employee dashboard shows latest payslip, month summary, and next pay date from the API.
+- [x] Employee can submit and correct only their own pending attendance.
+- [x] Employee sees only their own payslips and can download the PDF.
+- [x] Profile edits are limited to contact fields; protected fields are read-only.
+- [x] No admin route is reachable by URL; wrong role renders 403.
+- [x] `mustChangePassword` is enforced before any employee page.
+- [x] Mobile layout is usable at 375 px.
 
 ## Defects prevented by construction
 

@@ -863,13 +863,21 @@ Admin dashboard data:
   "headcount": 42,
   "activeEmployees": 40,
   "pendingAttendance": 3,
-  "currentRun": { "id": "…", "status": "calculated", "periodLabel": "2026-12" },
+  "currentRun": {
+    "id": "…",
+    "status": "calculated",
+    "periodLabel": "2026-12",
+    "netMinor": 18450000
+  },
   "upcomingPayDate": "2026-12-30",
+  "monthToDate": { "approvedDays": 18, "overtimeMinutes": 240 },
   "recentAudit": []
 }
 ```
 
-Employee dashboard data: latest payslip summary, own attendance summary, pending items.
+Employee dashboard data: latest payslip summary (`id`, `period.label`, `period.startDate`,
+`period.endDate`, `netMinor`, `runStatus`), own `attendanceThisMonth` (`presentDays`,
+`lateDays`, `overtimeMinutes`, `pendingCount`), and `nextPayDate` (or `null`).
 
 ### 9.11 Health
 

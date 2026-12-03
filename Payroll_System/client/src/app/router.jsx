@@ -6,6 +6,7 @@ import { DashboardLayout } from '../layouts/DashboardLayout.jsx';
 import { LoginPage } from '../features/auth/pages/LoginPage.jsx';
 import { ChangePasswordPage } from '../features/auth/pages/ChangePasswordPage.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
+import { AdminDashboardPage } from '../features/dashboard/pages/AdminDashboardPage.jsx';
 import { EmployeeDashboardPage } from '../features/dashboard/pages/EmployeeDashboardPage.jsx';
 import { ProtectedRoute } from '../features/auth/guards/ProtectedRoute.jsx';
 import { RoleGuard } from '../features/auth/guards/RoleGuard.jsx';
@@ -25,7 +26,6 @@ import { ProfilePage } from '../features/profile/pages/ProfilePage.jsx';
 import { SettingsPage } from '../features/settings/pages/SettingsPage.jsx';
 import { AuditLogPage } from '../features/audit/pages/AuditLogPage.jsx';
 import { NotFoundPage } from '../pages/NotFoundPage.jsx';
-import { PlaceholderPage } from '../pages/PlaceholderPage.jsx';
 import { SessionExpiredPage } from '../pages/SessionExpiredPage.jsx';
 import { UnauthorizedPage } from '../pages/UnauthorizedPage.jsx';
 
@@ -88,10 +88,7 @@ export function AppRouter() {
           path={ROUTES.admin.dashboard}
           element={
             <AdminShell>
-              <PlaceholderPage
-                title="Admin dashboard"
-                description="The admin landing page is built with the supporting pages in phase 08."
-              />
+              <AdminDashboardPage />
             </AdminShell>
           }
         />

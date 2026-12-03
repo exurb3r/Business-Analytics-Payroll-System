@@ -31,7 +31,81 @@ Errors:
 ```
 
 Common codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404),
-`DUPLICATE` (409), `VALIDATION_ERROR` (422), `BANK_DECRYPT_FAILED` (500).
+`DUPLICATE` (409), `PAYROLL_LOCKED` (409), `VALIDATION_ERROR` (422),
+`BANK_DECRYPT_FAILED` (500).
+
+## Dashboard
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/dashboard/me` | Linked employee | Own dashboard summary |
+| GET | `/dashboard/admin?date=YYYY-MM-DD` | Admin | System overview |
+
+The response is scoped to `req.user.employeeId`; an unlinked account returns `404 NOT_FOUND`.
+Counts come from a server aggregation over `dateKey` for the current month through `todayKey()`.
+The latest payslip is the newest by period start date, and `nextPayDate` is the earliest open
+period whose pay date is today or later.
+
+```json
+{
+  "latestPayslip": {
+    "id": "…",
+    "period": {
+      "label": "2026-12",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31"
+    },
+    "netMinor": 95000,
+    "runStatus": "approved"
+  },
+  "attendanceThisMonth": {
+    "presentDays": 12,
+    "lateDays": 1,
+    "overtimeMinutes": 90,
+    "pendingCount": 0
+  },
+  "nextPayDate": "2027-01-05"
+}
+```
+
+`latestPayslip` is `null` when the employee has none. `presentDays`, `lateDays`, and
+`overtimeMinutes` count approved rows only; `pendingCount` counts pending rows. Amounts are
+integer minor units and are never recomputed by the client.
+
+`GET /dashboard/admin` defaults `date` to `todayKey()` and returns only aggregate/summary data:
+
+```json
+{
+  "headcount": 42,
+  "activeEmployees": 40,
+  "pendingAttendance": 3,
+  "currentRun": {
+    "id": "…",
+    "status": "calculated",
+    "periodLabel": "2026-12",
+    "netMinor": 18450000
+  },
+  "upcomingPayDate": "2027-01-05",
+  "monthToDate": { "approvedDays": 18, "overtimeMinutes": 240 },
+  "recentAudit": [
+    {
+      "id": "…",
+      "action": "payroll.calculate",
+      "entity": "payroll",
+      "entityId": "…",
+      "actorEmail": "admin@example.com",
+      "createdAt": "2026-12-03T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+`headcount` counts all employees; `activeEmployees` counts status `active`. `pendingAttendance`
+counts pending rows across dates. `monthToDate` counts approved, non-absent rows from the first
+of the selected date's month through that date. `currentRun` is the latest run by creation time;
+`upcomingPayDate` is the earliest open period whose pay date is on or after `date`. Recent audit
+entries are capped at five and omit snapshots, IP addresses, and request ids. Employees receive
+`403 FORBIDDEN`; an empty database returns zeros and nulls.
 
 ## Employees
 

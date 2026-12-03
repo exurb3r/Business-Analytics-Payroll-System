@@ -18,13 +18,32 @@ vi.mock('../src/features/auth/api/auth.api.js', () => ({
   },
 }));
 
+vi.mock('../src/features/dashboard/api/dashboard.api.js', () => ({
+  dashboardApi: {
+    me: vi.fn(),
+    admin: vi.fn().mockResolvedValue({
+      headcount: 0,
+      activeEmployees: 0,
+      pendingAttendance: 0,
+      currentRun: null,
+      upcomingPayDate: null,
+      monthToDate: { approvedDays: 0, overtimeMinutes: 0 },
+      recentAudit: [],
+    }),
+  },
+}));
+
 describe('router', () => {
   it('redirects an admin from the root path to the admin dashboard', async () => {
     window.history.pushState({}, '', '/');
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: 'Admin dashboard' })
+      await screen.findByRole(
+        'heading',
+        { name: 'Admin dashboard' },
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/admin/dashboard');
   });

@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P7 — Employee UI
-**Next task:** `PS-701` — Employee dashboard endpoint and page
+**Current phase:** P8 — Dashboard and Supporting Pages
+**Next task:** `PS-803` — Holidays page
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -21,8 +21,8 @@ log. Task-level checkboxes live in the phase files.
 | **P4** | `05_SETTINGS_AND_CALCULATOR.md` | Done | 2026-12-02 | 9/9 tasks; 41 P4 tests; 186 server + 25 client |
 | **P5** | `06_PAY_PERIODS_RUNS_PAYSLIPS.md` | Done | 2026-12-02 | 11/11 tasks; 20 P5 tests; 206 server + 25 client |
 | **P6** | `07_ADMIN_UI.md` | Done | 2026-12-03 | 13/13 tasks; 25 admin tests; browser lifecycle pass |
-| **P7** | `08_EMPLOYEE_UI.md` | In progress | — | |
-| **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Not started | — | |
+| **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
+| **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | In progress | — | PS-801/802 complete; holidays and route finalization open |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Not started | — | |
 | **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
@@ -34,17 +34,21 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-701` — Employee dashboard endpoint and page.
-- P6 closed on 2026-12-03: headless Chrome walked login → user → employee → attendance →
-  period → run calculate/approve/pay → payslip/PDF, then direct-linked and reloaded all
-  13 routes with zero console errors.
+- Working task: `PS-803` — Holidays page. PS-801/PS-802 are complete.
+- P7 closed on 2026-12-03: employee dashboard, self attendance, own payslips, profile, and
+  role-scoped navigation. A 375 px headless Chrome pass covered login, forced password change,
+  drawer navigation, attendance submit + pending edit, contact save, payslips, and the admin
+  route 403 with zero console errors.
+- P7 also fixed a first-login redirect race; the change-password page now re-authenticates
+  before clearing the local user and lands on `/dashboard` with a regression test.
 - Branch: `master` (no rebuild branch created).
 - Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
-  P2/P5 transaction suites use an in-memory single-node replica set. The P1 seed smoke used a
-  disposable `payroll_p1_seed` database, since dropped.
+  P2/P5 transaction suites use an in-memory single-node replica set. The P7 browser pass used
+  disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
+  and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
   `pnpm --filter server test && pnpm --filter client test && pnpm --filter client build` → exit 0
-  (2026-12-03; 206 server + 50 client tests; build 429.36 kB).
+  (2026-12-03; 211 server + 61 client tests; build 450.32 kB).
 
 Update this section at the start and end of every work session.
 
@@ -86,6 +90,7 @@ These are already decided; do not re-litigate without a written reason.
 | D-14 | Password change revokes the session; the client re-authenticates with the new password before continuing | `02_AUTH_AND_USERS.md` PS-111 |
 | D-15 | Settings writes cannot check payroll locks until payroll runs exist; the guard is wired in `PS-508` alongside the attendance lock | `05_SETTINGS_AND_CALCULATOR.md` PS-403 |
 | D-16 | Admin attendance rows carry a server-computed employee summary and lock state; admin create accepts explicit `dayType` / `dayMultiplier` | `07_ADMIN_UI.md` PS-606 |
+| D-17 | Server integration tests cap Vitest at 4 workers because every file boots its own Mongo memory server; the bcrypt-heavy auth test allows 15 s | `server/vitest.config.js` |
 
 New decisions go here with an ID, date, reason, and the file updated. If a decision changes a
 contract, update `../../System_Corrections/05_canonical_contracts.md` too.
@@ -179,6 +184,16 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-03 | PS-611 | settings route smoke | PASS | JSON syntax guard; version history |
 | 2026-12-03 | PS-612 | audit route smoke | PASS | filters; snapshots; no edit controls |
 | 2026-12-03 | PS-613 | admin/client suites + build + headless Chrome walkthrough | PASS | 25 admin + 50 client; build; full lifecycle; 13 routes direct+reload; 0 console errors |
+| 2026-12-03 | Seed | `pnpm seed:admin` + `pnpm seed:employees` on local `payroll` | PASS | admin + 3 demo employees; linked logins |
+| 2026-12-03 | PS-701 | dashboard integration + client build | PASS | 2 tests; actor-scoped aggregation; latest payslip/next pay |
+| 2026-12-03 | PS-702 | employee attendance tests | PASS | submit, pending-only edit, locked-period disable |
+| 2026-12-03 | PS-703 | self payslip list test | PASS | `/payslips/me`; shared detail/PDF from P6 |
+| 2026-12-03 | PS-704 | profile contact test | PASS | contact-only payload; protected fields read-only |
+| 2026-12-03 | PS-705 | employee tests + 375 px Chrome pass | PASS | 9 employee tests; 34/34 checks; 0 console/page errors |
+| 2026-12-03 | P7 fix | first-login redirect regression | PASS | re-login lands on `/dashboard` |
+| 2026-12-03 | Gate P7 | full server/client suites + build | PASS | 208 server + 59 client; build 447.21 kB |
+| 2026-12-03 | PS-801 | admin dashboard integration | PASS | 3 tests; counts, latest run, safe audit, 403/422/empty |
+| 2026-12-03 | PS-802 | admin dashboard page test + build | PASS | 2 tests; lifecycle CTA, run/audit cards, empty state; build 450.32 kB |
 
 Example entry:
 
@@ -199,7 +214,7 @@ Example entry:
 | P4 | 41 P4 tests; 186 server + 25 client tests; effective-dated settings; idempotent seed; holiday resolution; pure calculator with canonical `136250` net | 2026-12-02 | Buffy |
 | P5 | 20 P5 tests; 206 server + 25 client tests; transactional lifecycle; approved-only calculation; immutable snapshots; attendance/settings/adjustment locks; owner/admin PDF | 2026-12-02 | Buffy |
 | P6 | 206 server + 50 client tests; 25 admin tests; build 429.36 kB; browser: user + employee create, attendance, period, run calculate/approve/pay, payslip PDF; 13 routes direct+reload; 0 console errors | 2026-12-03 | Buffy |
-| P7 | — | — | — |
+| P7 | 2 dashboard integration tests; 9 employee client tests; 208 server + 59 client; build 447.21 kB; 375 px Chrome 34/34 (password change, nav, attendance, profile, payslips, 403); 0 console errors | 2026-12-03 | Buffy |
 | P8 | — | — | — |
 | P9 | — | — | — |
 | Release | — | — | — |

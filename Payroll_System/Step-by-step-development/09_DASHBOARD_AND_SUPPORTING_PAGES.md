@@ -16,7 +16,7 @@ number anywhere in `client/src`.
 
 ## Tasks
 
-- [ ] **PS-801 — Admin dashboard endpoint**
+- [x] **PS-801 — Admin dashboard endpoint**
   Build: one aggregation endpoint, no client joins.
   Files: `server/src/modules/dashboard/dashboard.service.js` (extend),
   `dashboard.controller.js`, `dashboard.routes.js`, `dashboard.dto.js`,
@@ -30,7 +30,7 @@ number anywhere in `client/src`.
   Verify: integration tests with seeded data assert each count; employee gets 403; an empty
   database returns zeros and nulls (not an error).
 
-- [ ] **PS-802 — Admin dashboard page**
+- [x] **PS-802 — Admin dashboard page**
   Build: the system overview.
   Files: `client/src/features/dashboard/hooks/useAdminDashboard.js`,
   `pages/AdminDashboardPage.jsx`, `components/StatCard.jsx`,
@@ -76,6 +76,20 @@ number anywhere in `client/src`.
   `ProtectedRoute`; `mustChangePassword` gate wraps both. Nav entries use `routes` constants.
   Test that a `user` cannot render any admin path and that an admin sees every admin item.
   Verify: `pnpm --filter client test -- routes` green; manual pass on every path after refresh.
+
+---
+
+## P8 implementation notes (in progress)
+
+- `GET /api/dashboard/admin` is in the existing dashboard module. `date` defaults to
+  `todayKey()`; `monthToDate` runs from the first of that date's month through the date.
+  `currentRun` is the latest run by `createdAt`; recent audit rows expose only id, action,
+  entity, entity id, actor email, and timestamp.
+- The admin page reuses `useResource` rather than a feature hook and reuses the global stat-card
+  styles. The primary action links to the run detail page with a lifecycle-aware label; when no
+  run exists it links to the payroll runs page as `Create run`.
+- PS-803 (holidays), PS-804 (remove later-scope surfaces), and PS-805 (route finalization) are
+  still open.
 
 ---
 

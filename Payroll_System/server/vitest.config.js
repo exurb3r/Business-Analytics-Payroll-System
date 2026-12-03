@@ -5,6 +5,9 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.js'],
     restoreMocks: true,
+    // Each integration file boots its own Mongo memory server. Capping the
+    // pool keeps bcrypt-heavy auth tests from timing out under full parallelism.
+    maxWorkers: 4,
     env: {
       NODE_ENV: 'test',
       PORT: '3501',
