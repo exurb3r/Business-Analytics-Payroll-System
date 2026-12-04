@@ -3,7 +3,7 @@
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
 **Current phase:** Release — Testing and Release
-**Next task:** `PS-1003` — Lifecycle, audit, and regression suite
+**Next task:** `PS-1004` — Security review
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -24,7 +24,7 @@ log. Task-level checkboxes live in the phase files.
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Done | 2026-12-04 | 6/6 tasks; 83 client tests; axe 0 violations; build 359.54 kB |
-| **Release** | `11_TESTING_AND_RELEASE.md` | In progress | — | 2/7 tasks; matrix green; calculator 92.32% lines; 223 server tests |
+| **Release** | `11_TESTING_AND_RELEASE.md` | In progress | — | 3/7 tasks; matrix green; calculator 92.32% lines; e2e + audit green; 226 server tests |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
 Allowed states: `Not started`, `In progress`, `Blocked`, `Done`. A phase becomes `Done` only
@@ -34,11 +34,16 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: none — `PS-1002` closed on 2026-12-04. Next is `PS-1003` (lifecycle, audit,
-  and regression suite).
+- Working task: none — `PS-1003` closed on 2026-12-04. Next is `PS-1004` (security review).
+- PS-1003 added the end-to-end lifecycle test (`e2e.payroll.test.js`) and the audit regression
+  suite (`audit.test.js`). The e2e walks a new login from account creation through approval,
+  calculation, approval, payment, payslip read/PDF, a later salary edit that leaves the
+  snapshot and PDF unchanged, attendance lock checks, and exactly one audit row per sensitive
+  action; every mutation is followed by a persisted-state read. Focused run 3/3 in 2 files;
+  full server suite 226/226 in 45 files.
 - PS-1002 completed the mandatory calculator fixtures and added a 100-case seeded property
   test. Coverage for `payroll.calculator.js` is 92.32% statements/lines, 51.48% branches,
-  100% functions. Focused run 93/93; full server suite 223/223.
+  100% functions. Focused run 93/93; full server suite 223/223 at that point.
 - PS-1001 added the complete permission matrix: 69 route-principal rows over 48 protected
   method/path pairs, plus ownership denial cases, documented in `docs/TEST-MATRIX.md`.
   Filtered run 13/13; full server suite 214/214 at that point.
@@ -62,8 +67,8 @@ when every task is checked and its gate checklist passes.
   disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
-  `pnpm --filter server test payroll money dates attendance && pnpm --filter server test` →
-  exit 0 (2026-12-04; 93/93 focused and 223/223 full). Calculator coverage 92.32%
+  `pnpm --filter server test e2e.payroll audit.test.js && pnpm --filter server test` →
+  exit 0 (2026-12-04; 3/3 focused and 226/226 full). Calculator coverage 92.32%
   statements/lines. Client remains 83 tests with a 359.54 kB build from the P9 gate; the
   Release tasks so far changed server tests, docs, and the coverage dev dependency.
 
@@ -224,6 +229,7 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-04 | Gate P9 | server check/test, client test, build, axe + keyboard + 375 px + print emulation | PASS | 212 server + 83 client; axe 0; build 359.54 kB; admin write flows not re-run |
 | 2026-12-04 | PS-1001 | `pnpm --filter server test permissions`; `pnpm --filter server test` | PASS | 13/13 filtered; 214/214 full; 69 rows over 48 protected routes; `docs/TEST-MATRIX.md` |
 | 2026-12-04 | PS-1002 | `pnpm --filter server test payroll money dates attendance`; full suite; calculator coverage | PASS | 93/93 focused; 223/223 full; 92.32% stmts/lines; 100 seeded property cases |
+| 2026-12-04 | PS-1003 | `pnpm --filter server test e2e.payroll audit.test.js`; `pnpm --filter server test` | PASS | 3/3 focused; 226/226 full in 45 files; lifecycle, immutable snapshot/PDF, locks, audit counts + filters |
 
 ### PS-901 route checklist
 
@@ -261,7 +267,7 @@ Example entry:
 | P7 | 2 dashboard integration tests; 9 employee client tests; 208 server + 59 client; build 447.21 kB; 375 px Chrome 34/34 (password change, nav, attendance, profile, payslips, 403); 0 console errors | 2026-12-03 | Buffy |
 | P8 | 212 server + 79 client; build 452.44 kB; admin dashboard + shared holidays + route matrix; no live mock surfaces | 2026-12-03 | Buffy |
 | P9 | 212 server + 83 client tests; build 359.54 kB; axe 0 violations on 21 routes + dialog; keyboard login/skip/modal; 375 px no body scroll; print emulation | 2026-12-04 | Buffy |
-| Release | — | — | — |
+| Release | In progress: permissions 13/13; calculator 93/93 and 92.32% lines; e2e/audit 3/3; full server 226/226 in 45 files | 2026-12-04 | Buffy |
 | P10 | — | — | — |
 
 ---

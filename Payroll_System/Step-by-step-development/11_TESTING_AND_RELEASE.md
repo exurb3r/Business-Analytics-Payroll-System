@@ -56,7 +56,7 @@ checklist is signed.
   `payroll.calculator.js`: **92.32% statements/lines**, 51.48% branches, 100% functions
   (v8, `@vitest/coverage-v8` 3.2.7).
 
-- [ ] **PS-1003 — Lifecycle, audit, and regression suite**
+- [x] **PS-1003 — Lifecycle, audit, and regression suite**
   Build: the end-to-end backend proof.
   Files: `server/tests/integration/e2e.payroll.test.js`,
   `server/tests/integration/audit.test.js`.
@@ -65,6 +65,20 @@ checklist is signed.
   lock, and one audit row per sensitive action. Add the “no fake success” check: every mutation
   response reflects persisted state on a follow-up GET.
   Verify: `pnpm --filter server test` → all green; the e2e test runs in CI.
+
+  Evidence (2026-12-04): `e2e.payroll.test.js` drives one admin-created account (`POST
+  /api/employees` with a linked login) through employee login, self attendance submission,
+  admin approval, period creation, run create → calculate → approve → pay, owner payslip read
+  and PDF, with a follow-up GET (or stored-document read) after every mutation. It asserts
+  gross 120000 / deductions 52400 / net 67600, `draft → calculated → approved → paid`
+  transitions, `409 PAYROLL_LOCKED` for admin and self attendance after calculation, an
+  unchanged payslip snapshot and PDF net marker after a salary edit, and exactly one audit row
+  for each of `employee.create`, `attendance.approve`, `payroll.period.create`,
+  `payroll.create`, `payroll.calculate`, `payroll.approve`, `payroll.pay`, and
+  `employee.salary.update`; the audit read is admin-only. `audit.test.js` covers newest-first
+  ordering, pagination metadata, action/entity/actor/date filters, the masked bank-reveal
+  snapshot, 401/403 access, append-only 404s for PATCH/PUT/DELETE, and 422s for invalid
+  filters. Focused run: 3/3 in 2 files. Full server suite: 226/226 in 45 files.
 
 - [ ] **PS-1004 — Security review**
   Build: a checklist with evidence, not opinions.
@@ -128,7 +142,7 @@ checklist is signed.
 
 - [x] Permission matrix is green for every protected route.
 - [x] Calculator coverage meets the threshold and all mandatory cases pass.
-- [ ] The e2e lifecycle test passes in CI.
+- [ ] The e2e lifecycle test passes in CI. (the test passes locally; CI wiring is PS-1005)
 - [ ] The security review has no open P0/P1 findings.
 - [ ] CI runs on a frozen lockfile and fails on tests or build.
 - [ ] A human completed `docs/ACCEPTANCE.md` on a clean database.
