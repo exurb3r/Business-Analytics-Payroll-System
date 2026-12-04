@@ -35,9 +35,11 @@ describe('money helpers', () => {
     expect(() => fromMinor(1.5)).toThrow(/integer minor unit/);
   });
 
-  it('rounds lines and clamps values', () => {
+  it('rounds half-cent lines up and clamps values', () => {
     expect(roundMinor(1.4)).toBe(1);
     expect(roundMinor(1.5)).toBe(2);
+    expect(roundMinor(312.5)).toBe(313);
+    expect(roundMinor(313.5)).toBe(314);
     expect(clampNumber(5, 0, 3)).toBe(3);
     expect(clampNumber(-1, 0, 3)).toBe(0);
   });

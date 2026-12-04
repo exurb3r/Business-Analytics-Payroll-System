@@ -3,7 +3,7 @@
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
 **Current phase:** Release — Testing and Release
-**Next task:** `PS-1001` — Complete permission matrix
+**Next task:** `PS-1003` — Lifecycle, audit, and regression suite
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -24,7 +24,7 @@ log. Task-level checkboxes live in the phase files.
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Done | 2026-12-04 | 6/6 tasks; 83 client tests; axe 0 violations; build 359.54 kB |
-| **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
+| **Release** | `11_TESTING_AND_RELEASE.md` | In progress | — | 2/7 tasks; matrix green; calculator 92.32% lines; 223 server tests |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
 Allowed states: `Not started`, `In progress`, `Blocked`, `Done`. A phase becomes `Done` only
@@ -34,7 +34,14 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: none — P9 closed on 2026-12-04. Next is Release `PS-1001` (permission matrix).
+- Working task: none — `PS-1002` closed on 2026-12-04. Next is `PS-1003` (lifecycle, audit,
+  and regression suite).
+- PS-1002 completed the mandatory calculator fixtures and added a 100-case seeded property
+  test. Coverage for `payroll.calculator.js` is 92.32% statements/lines, 51.48% branches,
+  100% functions. Focused run 93/93; full server suite 223/223.
+- PS-1001 added the complete permission matrix: 69 route-principal rows over 48 protected
+  method/path pairs, plus ownership denial cases, documented in `docs/TEST-MATRIX.md`.
+  Filtered run 13/13; full server suite 214/214 at that point.
 - PS-902–PS-906 closed on 2026-12-04. Route focus/announcement, contrast-safe tokens, 404 detail
   screens, print CSS, lazy route chunks, and the 375 px fixes are in. axe-core 4.10.2 reported
   zero violations across 21 routes plus the create-user dialog. The admin write flows were not
@@ -50,14 +57,15 @@ when every task is checked and its gate checklist passes.
   and the first-login redirect regression covered.
 - Branch: `master` (no rebuild branch created).
 - Environment: local MongoDB. P1/P3/P4 integration tests use an in-memory standalone server;
-  P2/P5 transaction suites use an in-memory single-node replica set. The P7 browser pass used
+  P2/P5 transaction suites and the PS-1001 permission matrix use an in-memory single-node
+  replica set. The P7 browser pass used
   disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
-  `pnpm --filter server check && pnpm --filter server test && pnpm --filter client test &&
-  pnpm --filter client build` → exit 0 across the individual commands (2026-12-04; server 212
-  tests, client 83 tests, build 359.54 kB). P9 changed client code, the root seed script,
-  and docs.
+  `pnpm --filter server test payroll money dates attendance && pnpm --filter server test` →
+  exit 0 (2026-12-04; 93/93 focused and 223/223 full). Calculator coverage 92.32%
+  statements/lines. Client remains 83 tests with a 359.54 kB build from the P9 gate; the
+  Release tasks so far changed server tests, docs, and the coverage dev dependency.
 
 Update this section at the start and end of every work session.
 
@@ -214,6 +222,8 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-04 | PS-905 | `pnpm --filter client build` | PASS | main chunk 452.63 → 359.54 kB; per-route chunks; no size warning |
 | 2026-12-04 | PS-906 | 375 px CDP checks + docs review | PASS | 375 px scroll width on 7 routes; form grid 1 column; wide table scrolls inside wrapper |
 | 2026-12-04 | Gate P9 | server check/test, client test, build, axe + keyboard + 375 px + print emulation | PASS | 212 server + 83 client; axe 0; build 359.54 kB; admin write flows not re-run |
+| 2026-12-04 | PS-1001 | `pnpm --filter server test permissions`; `pnpm --filter server test` | PASS | 13/13 filtered; 214/214 full; 69 rows over 48 protected routes; `docs/TEST-MATRIX.md` |
+| 2026-12-04 | PS-1002 | `pnpm --filter server test payroll money dates attendance`; full suite; calculator coverage | PASS | 93/93 focused; 223/223 full; 92.32% stmts/lines; 100 seeded property cases |
 
 ### PS-901 route checklist
 

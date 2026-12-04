@@ -106,6 +106,24 @@ describe('attendance minute engine', () => {
     });
   });
 
+  it('isolates late, undertime, and late-plus-overtime combinations', () => {
+    expect(compute({ timeIn: '08:10', timeOut: '17:00' })).toMatchObject({
+      lateMinutes: 10,
+      undertimeMinutes: 0,
+      overtimeMinutes: 0,
+    });
+    expect(compute({ timeIn: '08:00', timeOut: '16:30' })).toMatchObject({
+      lateMinutes: 0,
+      undertimeMinutes: 30,
+      overtimeMinutes: 0,
+    });
+    expect(compute({ timeIn: '08:10', timeOut: '18:00' })).toMatchObject({
+      lateMinutes: 10,
+      undertimeMinutes: 0,
+      overtimeMinutes: 60,
+    });
+  });
+
   it('rejects an overnight row on a non-night schedule', () => {
     expect(() => compute({ timeIn: '22:00', timeOut: '06:00' })).toThrow(
       /night shift/

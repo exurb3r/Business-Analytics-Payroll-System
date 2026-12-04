@@ -235,4 +235,179 @@ describe('payroll calculator fixtures', () => {
     expect(earningsByCode(result).OVERTIME).toBe(313);
     expect(result.grossMinor).toBe(120_313);
   });
+
+  it('pays a 22-day period without shorting the last days', () => {
+    const attendance = Array.from({ length: 22 }, (_, index) =>
+      makeAttendance({
+        ...onTime,
+        dateKey: `2026-12-${String(index + 1).padStart(2, '0')}`,
+      })
+    );
+
+    const result = calculate({ attendance });
+
+    expect(result.daysWorked).toBe(22);
+    expect(earningsByCode(result).BASE_PAY).toBe(2_640_000);
+    expect(result.grossMinor).toBe(2_640_000);
+  });
+
+  it('pays the first and last days of a partial period', () => {
+    const attendance = ['01', '02', '03', '29', '30', '31'].map((day) =>
+      makeAttendance({ ...onTime, dateKey: `2026-12-${day}` })
+    );
+
+    const result = calculate({ attendance });
+
+    expect(result.daysWorked).toBe(6);
+    expect(result.grossMinor).toBe(720_000);
+  });
+
+  it('handles late only, undertime only, overtime only, and all three', () => {
+    const lateOnly = calculate({
+      attendance: [
+        makeAttendance({
+          timeIn: '08:10',
+          timeOut: '17:00',
+          lateMinutes: 10,
+          undertimeMinutes: 0,
+          overtimeMinutes: 0,
+        }),
+      ],
+    });
+    const undertimeOnly = calculate({
+      attendance: [
+        makeAttendance({
+          timeIn: '08:00',
+          timeOut: '16:30',
+          lateMinutes: 0,
+          undertimeMinutes: 30,
+          overtimeMinutes: 0,
+        }),
+      ],
+    });
+    const overtimeOnly = calculate({
+      attendance: [
+        makeAttendance({
+          timeIn: '08:00',
+          timeOut: '18:00',
+          lateMinutes: 0,
+          undertimeMinutes: 0,
+          overtimeMinutes: 60,
+        }),
+      ],
+    });
+    const allThree = calculate({
+      attendance: [
+        makeAttendance({
+          dateKey: '2026-12-01',
+          lateMinutes: 10,
+          undertimeMinutes: 0,
+          overtimeMinutes: 0,
+        }),
+        makeAttendance({
+          dateKey: '2026-12-02',
+          lateMinutes: 0,
+          undertimeMinutes: 30,
+          overtimeMinutes: 0,
+        }),
+        makeAttendance({
+          dateKey: '2026-12-03',
+          lateMinutes: 0,
+          undertimeMinutes: 0,
+          overtimeMinutes: 60,
+        }),
+      ],
+    });
+
+    expect(deductionsByCode(lateOnly).LATE).toBe(2_500);
+    expect(lateOnly.netMinor).toBe(117_500);
+    expect(deductionsByCode(undertimeOnly).UNDERTIME).toBe(7_500);
+    expect(undertimeOnly.netMinor).toBe(112_500);
+    expect(earningsByCode(overtimeOnly).OVERTIME).toBe(18_750);
+    expect(overtimeOnly.netMinor).toBe(138_750);
+    expect(deductionsByCode(allThree).LATE).toBe(2_500);
+    expect(deductionsByCode(allThree).UNDERTIME).toBe(7_500);
+    expect(earningsByCode(allThree).OVERTIME).toBe(18_750);
+    expect(allThree.grossMinor).toBe(378_750);
+    expect(allThree.netMinor).toBe(368_750);
+  });
+
+  it.each([
+    ['rest_day', 1.3, 36_000],
+    ['special_non_working', 1.3, 36_000],
+  ])('splits a %s into base and premium', (dayType, multiplier, premium) => {
+    const result = calculate({
+      attendance: [
+        makeAttendance({
+          ...onTime,
+          dayType,
+          dayMultiplier: multiplier,
+        }),
+      ],
+    });
+
+    expect(earningsByCode(result).BASE_PAY).toBe(120_000);
+    expect(earningsByCode(result).HOLIDAY_PREMIUM).toBe(premium);
+    expect(result.grossMinor).toBe(120_000 + premium);
+  });
+
+  it('rounds lines from a fractional per-minute rate', () => {
+    const result = calculate({
+      employee: makeEmployee({ payType: 'daily', baseRateMinor: 120_001 }),
+      attendance: [
+        makeAttendance({
+          ...onTime,
+          lateMinutes: 1,
+          overtimeMinutes: 1,
+          nightDiffMinutes: 1,
+        }),
+      ],
+    });
+
+    expect(result.snapshot.dailyRateMinor).toBe(120_001);
+    expect(earningsByCode(result).OVERTIME).toBe(313);
+    expect(earningsByCode(result).NIGHT_DIFF).toBe(25);
+    expect(deductionsByCode(result).LATE).toBe(250);
+    expect(result.grossMinor).toBe(120_339);
+    expect(result.netMinor).toBe(120_089);
+  });
+
+  it('uses the settings version resolved for the period end', () => {
+    const employee = makeEmployee({ payType: 'daily', baseRateMinor: 1_000_000 });
+    const versionOne = {
+      ...ZERO_SETTINGS,
+      sss: {
+        type: 'table',
+        brackets: [{ minMinor: 0, maxMinor: null, employeeMinor: 100_000 }],
+      },
+      versions: { ...ZERO_SETTINGS.versions, sss: 1 },
+    };
+    const versionTwo = {
+      ...versionOne,
+      sss: {
+        type: 'table',
+        brackets: [{ minMinor: 0, maxMinor: null, employeeMinor: 150_000 }],
+      },
+      versions: { ...ZERO_SETTINGS.versions, sss: 2 },
+    };
+
+    const before = calculate({
+      employee,
+      attendance: [onTime],
+      settings: versionOne,
+    });
+    const after = calculate({
+      employee,
+      attendance: [onTime],
+      settings: versionTwo,
+    });
+
+    expect(before.grossMinor).toBe(1_000_000);
+    expect(deductionsByCode(before).SSS).toBe(100_000);
+    expect(before.netMinor).toBe(900_000);
+    expect(before.snapshot.settingsVersions.sss).toBe(1);
+    expect(deductionsByCode(after).SSS).toBe(150_000);
+    expect(after.netMinor).toBe(850_000);
+    expect(after.snapshot.settingsVersions.sss).toBe(2);
+  });
 });

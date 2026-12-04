@@ -15,7 +15,7 @@ checklist is signed.
 
 ## Tasks
 
-- [ ] **PS-1001 — Complete permission matrix**
+- [x] **PS-1001 — Complete permission matrix**
   Build: every protected route proves 401/403/2xx and cross-employee denial.
   Files: `server/tests/integration/permissions.matrix.test.js`,
   `Payroll_System/docs/TEST-MATRIX.md`.
@@ -24,9 +24,17 @@ checklist is signed.
   → 401 `UNAUTHENTICATED`; wrong role → 403 `FORBIDDEN`; allowed → 2xx; employee reading
   another employee's row → 404/403; inactive user → 401; expired access → 401 `TOKEN_EXPIRED`.
   The doc lists each route and its expected codes.
-  Verify: `pnpm --filter server test -- permissions` → every case green.
+  Verify: `pnpm --filter server test permissions` → every case green.
 
-- [ ] **PS-1002 — Calculator and helper coverage**
+  Evidence (2026-12-04): `permissions.matrix.test.js` has 69 route-principal rows over 48
+  protected method/path pairs. Each row proves no token → 401 `UNAUTHENTICATED`, expired → 401
+  `TOKEN_EXPIRED`, inactive → 401 `UNAUTHENTICATED`, wrong role → 403 `FORBIDDEN` where the
+  route is role-restricted, and the allowed principal → 2xx. Ownership cases cover foreign
+  payslip read/PDF and foreign attendance update (`404`) plus admin-only foreign lookups
+  (`403`). `docs/TEST-MATRIX.md` lists every row. Filtered run: 13/13 in 3 files; full server
+  suite: 214/214 in 42 files.
+
+- [x] **PS-1002 — Calculator and helper coverage**
   Build: finish the mandatory cases and add a property check.
   Files: `server/tests/unit/payroll.calculator.test.js`,
   `server/tests/unit/payroll.property.test.js`, `server/tests/unit/money.test.js`,
@@ -34,9 +42,19 @@ checklist is signed.
   Rules: all cases in `06` §4.3 are present; add a randomized check that
   `0 <= netMinor <= grossMinor` and every amount is a safe integer; rounding cases include a
   fractional per-minute rate; effective-dated boundary test uses two settings versions.
-  Verify: `pnpm --filter server test -- payroll money dates attendance` → green; coverage report
+  Verify: `pnpm --filter server test payroll money dates attendance` → green; coverage report
   for `payroll.calculator.js` is at least 90% statements/lines (record the number).
   Do not chase 100% on glue code.
+
+  Evidence (2026-12-04): all `06` §4.3 fixtures are present: monthly/daily/hourly, 0/1/10/22
+  approved days, partial first/last days, late-only/undertime-only/overtime-only/all-three,
+  break overrun, overnight night diff, regular holiday/rest day/special non-working, zero-net
+  clamping, half-cent and fractional-per-minute rounding, two SSS versions, all four adjustment
+  types, and approved-only filtering. `payroll.property.test.js` runs 100 deterministic seeded
+  cases and asserts `0 <= netMinor <= grossMinor`, rounded-line sums, and safe-integer amounts.
+  Focused run: 93/93 in 15 files; full server suite: 223/223 in 43 files. Coverage for
+  `payroll.calculator.js`: **92.32% statements/lines**, 51.48% branches, 100% functions
+  (v8, `@vitest/coverage-v8` 3.2.7).
 
 - [ ] **PS-1003 — Lifecycle, audit, and regression suite**
   Build: the end-to-end backend proof.
@@ -108,8 +126,8 @@ checklist is signed.
 
 ## Exit gate
 
-- [ ] Permission matrix is green for every protected route.
-- [ ] Calculator coverage meets the threshold and all mandatory cases pass.
+- [x] Permission matrix is green for every protected route.
+- [x] Calculator coverage meets the threshold and all mandatory cases pass.
 - [ ] The e2e lifecycle test passes in CI.
 - [ ] The security review has no open P0/P1 findings.
 - [ ] CI runs on a frozen lockfile and fails on tests or build.
