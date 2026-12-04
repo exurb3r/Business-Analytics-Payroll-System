@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Spinner } from '../components/ui/Spinner/Spinner.jsx';
 import { ROUTES } from '../config/routes.js';
 import { ROLES } from '../config/roles.js';
 import { AuthLayout } from '../layouts/AuthLayout.jsx';
@@ -6,36 +8,112 @@ import { DashboardLayout } from '../layouts/DashboardLayout.jsx';
 import { LoginPage } from '../features/auth/pages/LoginPage.jsx';
 import { ChangePasswordPage } from '../features/auth/pages/ChangePasswordPage.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
-import { AdminDashboardPage } from '../features/dashboard/pages/AdminDashboardPage.jsx';
-import { EmployeeDashboardPage } from '../features/dashboard/pages/EmployeeDashboardPage.jsx';
 import { ProtectedRoute } from '../features/auth/guards/ProtectedRoute.jsx';
 import { RoleGuard } from '../features/auth/guards/RoleGuard.jsx';
-import { UsersPage } from '../features/users/pages/UsersPage.jsx';
-import { EmployeesPage } from '../features/employees/pages/EmployeesPage.jsx';
-import { CreateEmployeePage } from '../features/employees/pages/CreateEmployeePage.jsx';
-import { EmployeeDetailsPage } from '../features/employees/pages/EmployeeDetailsPage.jsx';
-import { AttendanceReviewPage } from '../features/attendance/pages/AttendanceReviewPage.jsx';
-import { MyAttendancePage } from '../features/attendance/pages/MyAttendancePage.jsx';
-import { PayPeriodsPage } from '../features/payroll/pages/PayPeriodsPage.jsx';
-import { PayrollRunsPage } from '../features/payroll/pages/PayrollRunsPage.jsx';
-import { RunDetailsPage } from '../features/payroll/pages/RunDetailsPage.jsx';
-import { AllPayslipsPage } from '../features/payslips/pages/AllPayslipsPage.jsx';
-import { MyPayslipsPage } from '../features/payslips/pages/MyPayslipsPage.jsx';
-import { PayslipDetailsPage } from '../features/payslips/pages/PayslipDetailsPage.jsx';
-import { ProfilePage } from '../features/profile/pages/ProfilePage.jsx';
-import { HolidaysPage } from '../features/settings/pages/HolidaysPage.jsx';
-import { SettingsPage } from '../features/settings/pages/SettingsPage.jsx';
-import { AuditLogPage } from '../features/audit/pages/AuditLogPage.jsx';
 import { NotFoundPage } from '../pages/NotFoundPage.jsx';
 import { SessionExpiredPage } from '../pages/SessionExpiredPage.jsx';
 import { UnauthorizedPage } from '../pages/UnauthorizedPage.jsx';
+import { RouteFocus } from './RouteFocus.jsx';
+
+function lazyNamed(loader, name) {
+  return lazy(() => loader().then((module) => ({ default: module[name] })));
+}
+
+const AdminDashboardPage = lazyNamed(
+  () => import('../features/dashboard/pages/AdminDashboardPage.jsx'),
+  'AdminDashboardPage'
+);
+const EmployeeDashboardPage = lazyNamed(
+  () => import('../features/dashboard/pages/EmployeeDashboardPage.jsx'),
+  'EmployeeDashboardPage'
+);
+const UsersPage = lazyNamed(
+  () => import('../features/users/pages/UsersPage.jsx'),
+  'UsersPage'
+);
+const EmployeesPage = lazyNamed(
+  () => import('../features/employees/pages/EmployeesPage.jsx'),
+  'EmployeesPage'
+);
+const CreateEmployeePage = lazyNamed(
+  () => import('../features/employees/pages/CreateEmployeePage.jsx'),
+  'CreateEmployeePage'
+);
+const EmployeeDetailsPage = lazyNamed(
+  () => import('../features/employees/pages/EmployeeDetailsPage.jsx'),
+  'EmployeeDetailsPage'
+);
+const AttendanceReviewPage = lazyNamed(
+  () => import('../features/attendance/pages/AttendanceReviewPage.jsx'),
+  'AttendanceReviewPage'
+);
+const MyAttendancePage = lazyNamed(
+  () => import('../features/attendance/pages/MyAttendancePage.jsx'),
+  'MyAttendancePage'
+);
+const PayPeriodsPage = lazyNamed(
+  () => import('../features/payroll/pages/PayPeriodsPage.jsx'),
+  'PayPeriodsPage'
+);
+const PayrollRunsPage = lazyNamed(
+  () => import('../features/payroll/pages/PayrollRunsPage.jsx'),
+  'PayrollRunsPage'
+);
+const RunDetailsPage = lazyNamed(
+  () => import('../features/payroll/pages/RunDetailsPage.jsx'),
+  'RunDetailsPage'
+);
+const AllPayslipsPage = lazyNamed(
+  () => import('../features/payslips/pages/AllPayslipsPage.jsx'),
+  'AllPayslipsPage'
+);
+const MyPayslipsPage = lazyNamed(
+  () => import('../features/payslips/pages/MyPayslipsPage.jsx'),
+  'MyPayslipsPage'
+);
+const PayslipDetailsPage = lazyNamed(
+  () => import('../features/payslips/pages/PayslipDetailsPage.jsx'),
+  'PayslipDetailsPage'
+);
+const ProfilePage = lazyNamed(
+  () => import('../features/profile/pages/ProfilePage.jsx'),
+  'ProfilePage'
+);
+const HolidaysPage = lazyNamed(
+  () => import('../features/settings/pages/HolidaysPage.jsx'),
+  'HolidaysPage'
+);
+const SettingsPage = lazyNamed(
+  () => import('../features/settings/pages/SettingsPage.jsx'),
+  'SettingsPage'
+);
+const AuditLogPage = lazyNamed(
+  () => import('../features/audit/pages/AuditLogPage.jsx'),
+  'AuditLogPage'
+);
+
+function PageFallback() {
+  return (
+    <div className="auth-loading" aria-busy="true">
+      <Spinner size="lg" label="Loading page" />
+    </div>
+  );
+}
+
+function Load({ children }) {
+  return <Suspense fallback={<PageFallback />}>{children}</Suspense>;
+}
 
 function DashboardHome() {
   const { user } = useAuth();
   if (user?.role === ROLES.ADMIN) {
     return <Navigate to={ROUTES.admin.dashboard} replace />;
   }
-  return <EmployeeDashboardPage />;
+  return (
+    <Load>
+      <EmployeeDashboardPage />
+    </Load>
+  );
 }
 
 function AdminShell({ children }) {
@@ -51,6 +129,7 @@ function AdminShell({ children }) {
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <RouteFocus />
       <Routes>
         <Route path={ROUTES.home} element={<Navigate to={ROUTES.dashboard} replace />} />
 
@@ -89,7 +168,9 @@ export function AppRouter() {
           path={ROUTES.admin.dashboard}
           element={
             <AdminShell>
-              <AdminDashboardPage />
+              <Load>
+                <AdminDashboardPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -100,7 +181,9 @@ export function AppRouter() {
             <ProtectedRoute>
               <RoleGuard allow={[ROLES.USER]}>
                 <DashboardLayout>
-                  <MyAttendancePage />
+                  <Load>
+                    <MyAttendancePage />
+                  </Load>
                 </DashboardLayout>
               </RoleGuard>
             </ProtectedRoute>
@@ -113,7 +196,9 @@ export function AppRouter() {
             <ProtectedRoute>
               <RoleGuard allow={[ROLES.USER]}>
                 <DashboardLayout>
-                  <MyPayslipsPage />
+                  <Load>
+                    <MyPayslipsPage />
+                  </Load>
                 </DashboardLayout>
               </RoleGuard>
             </ProtectedRoute>
@@ -126,7 +211,9 @@ export function AppRouter() {
             <ProtectedRoute>
               <RoleGuard allow={[ROLES.USER]}>
                 <DashboardLayout>
-                  <ProfilePage />
+                  <Load>
+                    <ProfilePage />
+                  </Load>
                 </DashboardLayout>
               </RoleGuard>
             </ProtectedRoute>
@@ -138,7 +225,9 @@ export function AppRouter() {
           element={
             <ProtectedRoute>
               <DashboardLayout>
-                <HolidaysPage />
+                <Load>
+                  <HolidaysPage />
+                </Load>
               </DashboardLayout>
             </ProtectedRoute>
           }
@@ -149,7 +238,9 @@ export function AppRouter() {
           element={
             <ProtectedRoute>
               <DashboardLayout>
-                <PayslipDetailsPage />
+                <Load>
+                  <PayslipDetailsPage />
+                </Load>
               </DashboardLayout>
             </ProtectedRoute>
           }
@@ -159,7 +250,9 @@ export function AppRouter() {
           path={ROUTES.admin.users}
           element={
             <AdminShell>
-              <UsersPage />
+              <Load>
+                <UsersPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -168,7 +261,9 @@ export function AppRouter() {
           path={ROUTES.admin.employees}
           element={
             <AdminShell>
-              <EmployeesPage />
+              <Load>
+                <EmployeesPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -177,7 +272,9 @@ export function AppRouter() {
           path={ROUTES.admin.employeeNew}
           element={
             <AdminShell>
-              <CreateEmployeePage />
+              <Load>
+                <CreateEmployeePage />
+              </Load>
             </AdminShell>
           }
         />
@@ -186,7 +283,9 @@ export function AppRouter() {
           path={ROUTES.admin.employeeEdit(':id')}
           element={
             <AdminShell>
-              <EmployeeDetailsPage edit />
+              <Load>
+                <EmployeeDetailsPage edit />
+              </Load>
             </AdminShell>
           }
         />
@@ -195,7 +294,9 @@ export function AppRouter() {
           path={ROUTES.admin.employeeDetails(':id')}
           element={
             <AdminShell>
-              <EmployeeDetailsPage />
+              <Load>
+                <EmployeeDetailsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -204,7 +305,9 @@ export function AppRouter() {
           path={ROUTES.admin.attendance}
           element={
             <AdminShell>
-              <AttendanceReviewPage />
+              <Load>
+                <AttendanceReviewPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -213,7 +316,9 @@ export function AppRouter() {
           path={ROUTES.admin.payPeriods}
           element={
             <AdminShell>
-              <PayPeriodsPage />
+              <Load>
+                <PayPeriodsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -222,7 +327,9 @@ export function AppRouter() {
           path={ROUTES.admin.payroll}
           element={
             <AdminShell>
-              <PayrollRunsPage />
+              <Load>
+                <PayrollRunsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -231,7 +338,9 @@ export function AppRouter() {
           path={ROUTES.admin.runDetails(':runId')}
           element={
             <AdminShell>
-              <RunDetailsPage />
+              <Load>
+                <RunDetailsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -240,7 +349,9 @@ export function AppRouter() {
           path={ROUTES.admin.payslips}
           element={
             <AdminShell>
-              <AllPayslipsPage />
+              <Load>
+                <AllPayslipsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -249,7 +360,9 @@ export function AppRouter() {
           path={ROUTES.admin.settings}
           element={
             <AdminShell>
-              <SettingsPage />
+              <Load>
+                <SettingsPage />
+              </Load>
             </AdminShell>
           }
         />
@@ -258,7 +371,9 @@ export function AppRouter() {
           path={ROUTES.admin.audit}
           element={
             <AdminShell>
-              <AuditLogPage />
+              <Load>
+                <AuditLogPage />
+              </Load>
             </AdminShell>
           }
         />

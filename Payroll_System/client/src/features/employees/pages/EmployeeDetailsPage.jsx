@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CurrencyText } from '../../../components/common/CurrencyText/CurrencyText.jsx';
+import { EmptyState } from '../../../components/common/EmptyState/EmptyState.jsx';
 import { PageHeader } from '../../../components/common/PageHeader/PageHeader.jsx';
 import { QueryState } from '../../../components/common/QueryState/QueryState.jsx';
 import { StatusBadge } from '../../../components/common/StatusBadge/StatusBadge.jsx';
@@ -66,6 +67,23 @@ export function EmployeeDetailsPage({ edit = false }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (error?.status === 404) {
+    return (
+      <div className="stack">
+        <PageHeader title={edit ? 'Edit employee' : 'Employee'} />
+        <EmptyState
+          title="Employee not found"
+          description="The employee record does not exist, or the link is out of date."
+          action={
+            <Link className="btn btn--secondary" to={ROUTES.admin.employees}>
+              Back to employees
+            </Link>
+          }
+        />
+      </div>
+    );
   }
 
   if (edit) {

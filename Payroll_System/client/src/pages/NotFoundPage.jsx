@@ -7,6 +7,7 @@ export function NotFoundPage() {
     <main className="auth-shell">
       <div className="auth-card card">
         <EmptyState
+          level={1}
           title="Page not found"
           description="The page you followed does not exist or was moved."
           action={

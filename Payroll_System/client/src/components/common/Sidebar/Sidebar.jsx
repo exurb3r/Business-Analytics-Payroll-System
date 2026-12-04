@@ -58,6 +58,7 @@ export function Sidebar({ items, open, onClose }) {
       <aside
         id="app-sidebar"
         ref={asideRef}
+        data-app-chrome="true"
         className={`${styles.sidebar} ${open ? styles.open : ''}`}
         aria-label="Main navigation"
       >

@@ -62,7 +62,7 @@ export function MyPayslipsPage() {
     },
     {
       key: 'actions',
-      header: '',
+      header: <span className="sr-only">Actions</span>,
       render: (row) => <Link to={ROUTES.payslipDetails(row.id)}>View</Link>,
     },
   ];

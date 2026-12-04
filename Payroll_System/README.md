@@ -4,7 +4,7 @@ MERN payroll system built from `../mern-project-architecture-and-design.md` and 
 `../System_Corrections/`. The Vue prototype in `../Business Analytics Prototype/` is reference
 material only; no code is added there.
 
-**Current phase:** P9 — Design, Accessibility, and Performance. See
+**Current phase:** Release — Testing and Release (`PS-1001` next). P9 is complete; see
 `Step-by-step-development/STATUS.md` for the live tracker.
 
 ---
@@ -85,10 +85,11 @@ Payroll_System/
 │   ├── src/app/            App, providers, router
 │   ├── src/components/     ui/ primitives, common/ app-aware pieces
 │   ├── src/config/         env, routes, navigation, roles
-│   ├── src/features/       auth (feature folders grow by phase)
+│   ├── src/features/       auth, dashboard, employees, attendance, payroll, payslips,
+│   │                       profile, settings, users, audit
 │   ├── src/lib/            api client, auth events
-│   ├── src/pages/          status and placeholder pages
-│   ├── src/styles/         tokens, global CSS
+│   ├── src/pages/          status pages (403, 404, session expired)
+│   ├── src/styles/         tokens, global CSS, print CSS
 │   └── tests/
 ├── server/                 Express + Mongoose
 │   ├── src/config/         env validation, database
@@ -124,7 +125,8 @@ The full rules live in `Step-by-step-development/00_BUILD_CONVENTIONS.md`. The s
 
 Warm paper, muted teal, charcoal ink, vermilion accent. Space Grotesk display, DM Sans body,
 thin ink borders, offset shadows used sparingly, tabular money. Tokens live in
-`client/src/styles/tokens.css`.
+`client/src/styles/tokens.css`. Contrast-safe text tokens are used on accent surfaces, and
+`client/src/styles/print.css` strips application chrome and colour for payslip printing.
 
 ---
 

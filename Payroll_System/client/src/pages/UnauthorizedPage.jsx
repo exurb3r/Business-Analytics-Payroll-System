@@ -7,6 +7,7 @@ export function UnauthorizedPage() {
     <main className="auth-shell">
       <div className="auth-card card">
         <EmptyState
+          level={1}
           title="You don't have access"
           description="Your account does not have permission to view this page."
           action={

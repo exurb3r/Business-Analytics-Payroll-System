@@ -48,6 +48,7 @@
   border: var(--border);
   border-radius: var(--radius-sm);
   background: var(--vermilion);
+  color: var(--ink-on-accent);
   box-shadow: var(--shadow-sm);
   font-size: 13px;
 }

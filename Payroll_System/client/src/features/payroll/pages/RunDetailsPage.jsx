@@ -91,6 +91,23 @@ export function RunDetailsPage() {
     );
   }
 
+  if (error?.status === 404) {
+    return (
+      <div className="stack">
+        <PageHeader title="Payroll run" />
+        <EmptyState
+          title="Payroll run not found"
+          description="The run does not exist, or it was removed with its pay period."
+          action={
+            <Link className="btn btn--secondary" to={ROUTES.admin.payroll}>
+              Back to payroll runs
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
   if (error) {
     return (
       <div className="stack">

@@ -1,0 +1,112 @@
+/* Print output: payslips and payroll documents only. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Application chrome never prints. */
+  [data-app-chrome],
+  .skip-link,
+  .toast-viewport,
+  .btn,
+  .pagination,
+  .modal-backdrop,
+  .no-print {
+    display: none !important;
+  }
+
+  [data-app-shell] {
+    display: block !important;
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .payslip-print .page-header {
+    display: none !important;
+  }
+
+  .card,
+  .table-wrap,
+  .empty-state,
+  .json-block,
+  .confirm-summary {
+    background: #fff !important;
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+
+  .card {
+    padding: 6mm;
+    margin-bottom: 6mm;
+  }
+
+  .payslip-print .card,
+  .stat-grid {
+    break-inside: avoid;
+  }
+
+  .table-wrap {
+    overflow: visible !important;
+  }
+
+  .table th,
+  .table td {
+    border-bottom: 1px solid #000;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  .detail-item,
+  .stat-card,
+  .callout {
+    break-inside: avoid;
+  }
+
+  .badge {
+    background: #fff !important;
+    border: 1px solid #000 !important;
+    color: #000 !important;
+  }
+
+  .callout {
+    background: #fff !important;
+    border-left: 3px solid #000 !important;
+  }
+
+  .stat-label,
+  .detail-label,
+  .field__hint {
+    color: #333 !important;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: none;
+  }
+
+  /* Net pay is the emphasized figure on the printed payslip. */
+  .payslip-net {
+    border-width: 2px !important;
+  }
+
+  .payslip-net .stat-value {
+    font-size: 18pt;
+  }
+}

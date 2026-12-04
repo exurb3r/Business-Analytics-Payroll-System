@@ -32,7 +32,7 @@ export function DashboardLayout({ children }) {
   }
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-app-shell="true">
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>

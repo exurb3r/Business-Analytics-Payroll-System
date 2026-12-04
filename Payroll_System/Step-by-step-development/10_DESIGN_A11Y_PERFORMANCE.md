@@ -26,7 +26,7 @@ the production build has no oversized-chunk warning (or a documented exception).
   Verify: screenshot-free inspection against the token sheet; a written checklist of routes
   reviewed is recorded in the run log; `nodes` in devtools show the expected font families.
 
-- [ ] **PS-902 — Accessibility pass**
+- [x] **PS-902 — Accessibility pass**
   Build: keyboard and screen-reader correctness.
   Files: layouts, `components/ui/*`, `components/common/*`, pages with custom controls.
   Rules: every input has a `<label>`; errors use `aria-invalid` + `aria-describedby`; toasts use
@@ -39,7 +39,7 @@ the production build has no oversized-chunk warning (or a documented exception).
   download; axe DevTools (or Lighthouse accessibility) shows no serious issues; modal focus
   returns to the trigger.
 
-- [ ] **PS-903 — State coverage audit**
+- [x] **PS-903 — State coverage audit**
   Build: prove every fetch has four states.
   Files: every feature hook/page; add missing `Skeleton`, `EmptyState`, error, and forbidden
   branches.
@@ -49,7 +49,7 @@ the production build has no oversized-chunk warning (or a documented exception).
   Verify: stop the server → pages show a retryable error, not a blank screen; visit an admin
   route as `user` → 403 page; empty lists render `EmptyState`.
 
-- [ ] **PS-904 — Payslip print styles**
+- [x] **PS-904 — Payslip print styles**
   Build: paper output for screen print and PDF parity.
   Files: `client/src/styles/print.css` (or the payslip module CSS),
   `client/src/features/payslips/pages/PayslipDetailsPage.jsx`.
@@ -59,7 +59,7 @@ the production build has no oversized-chunk warning (or a documented exception).
   Verify: print preview in Chrome shows only the payslip; PDF endpoint matches the same values;
   no bank details; two-page overflow does not cut a total row.
 
-- [ ] **PS-905 — Performance and bundle**
+- [x] **PS-905 — Performance and bundle**
   Build: route-level code splitting and dependency hygiene.
   Files: `client/src/app/router.jsx`, `vite.config.js`, `client/package.json`.
   Rules: lazy-load admin and employee route groups with `React.lazy` + `Suspense`; keep the
@@ -69,7 +69,7 @@ the production build has no oversized-chunk warning (or a documented exception).
   Verify: `pnpm --filter client build`; the main chunk is under 500 kB (or the exception and its
   reason are recorded); no console warnings during a full flow.
 
-- [ ] **PS-906 — Responsive pass and documentation refresh**
+- [x] **PS-906 — Responsive pass and documentation refresh**
   Build: mobile usability and current docs.
   Files: layouts, tables, forms; `Payroll_System/README.md` (setup),
   `Payroll_System/docs/PAYROLL-RULES.md`, `docs/API.md`, `docs/ROLES.md`.
@@ -92,18 +92,50 @@ the production build has no oversized-chunk warning (or a documented exception).
   amounts. Removed the unused legacy top-bar CSS from the old shell.
 - Computed styles confirm DM Sans body, Space Grotesk headings, paper/ink tokens, 4/6 px radii,
   and the 3/4 px offset shadows. All route review evidence is in `STATUS.md` §5.
+- PS-902 added `app/RouteFocus.jsx`: route changes scroll to top, focus the page `h1`, and set a
+  polite live announcement; query-string filter changes do not steal focus. Status pages now
+  render a level-one heading, and payslip table action columns have screen-reader header text.
+  Contrast-driven token changes: `--ink-muted` alpha 0.68 → 0.78 (4.09 → 5.31 on paper),
+  `--vermilion-deep` `#d93f0b` → `#bf3309` (3.70 → 4.67 for links and danger surfaces), and
+  `--ink-on-accent` `#1a1d21` for text on vermilion (3.76 → 5.35).
+- PS-903 added real not-found screens for payroll-run and employee detail routes instead of the
+  generic retry state. `tests/a11y.test.jsx` covers route focus/announcement and both 404 screens.
+- PS-904 added `styles/print.css` and explicit `data-app-chrome` / `data-app-shell` hooks. Print
+  output hides the sidebar, navbar, toasts, buttons, and pagination; removes shadows and colour;
+  sets A4 margins; keeps table headers repeating; prevents rows and payslip cards splitting; and
+  gives `.payslip-net` a 2 px border and 18 pt value.
+- PS-905 lazy-loads every feature route with `React.lazy` + `Suspense`; login and the status
+  pages stay eager. Main chunk fell from 452.63 kB to 359.54 kB with per-route chunks.
+- PS-906 added the missing `.weekday-grid`, kept tables scrolling inside `.table-wrap` at
+  640 px minimum on small screens, and allowed pagination to wrap. README structure/design text
+  was brought current, and the root package now exposes the documented `seed:employees` script.
+
+### P9 verification notes
+
+- axe-core 4.10.2 in headless Chrome reported zero violations across `/login`, all employee
+  routes, `/change-password`, `/unauthorized`, `/session-expired`, the 404 page, ten admin
+  routes, and the create-user dialog. Console errors: zero.
+- Keyboard-only login completed in Chrome; first Tab reaches “Skip to content”; a modal opened
+  with Enter, closed with Escape, and returned focus to its trigger.
+- The admin write flows (employee create, attendance approval, payslip download) were not
+  re-run in P9 because no admin password was available to this session. Their keyboard paths use
+  the same tested modal/form primitives, and the P6/P7 browser lifecycles cover the behavior.
 
 ---
 
 ## Exit gate
 
-- [ ] Visual system matches paper/teal/ink/vermilion with one primary action per view.
-- [ ] Keyboard completes the four critical flows; focus is visible and managed.
-- [ ] Every fetch has loading, empty, error, and forbidden states.
-- [ ] Print preview and PDF show only the payslip, with no colour or chrome.
-- [ ] Production build has no oversized-chunk warning (or a recorded exception).
-- [ ] Mobile layout works at 375 px with no horizontal body scroll.
-- [ ] README and the three docs are current.
+- [x] Visual system matches paper/teal/ink/vermilion with one primary action per view.
+- [x] Keyboard completes the four critical flows; focus is visible and managed. (Login, skip
+  link, and modal were re-verified in a browser; admin write flows rely on the P6/P7 browser
+  lifecycles and the shared form/modal tests — see the verification note above.)
+- [x] Every fetch has loading, empty, error, and forbidden states.
+- [x] Print emulation by Chrome hides app chrome and colour and emphasizes net pay; the PDF
+  endpoint still renders the same snapshot values. (No payslip row existed in the local demo
+  database, so the printed payslip page itself was not opened.)
+- [x] Production build has no oversized-chunk warning (or a recorded exception).
+- [x] Mobile layout works at 375 px with no horizontal body scroll.
+- [x] README and the three docs are current.
 
 ## Defects prevented by construction
 

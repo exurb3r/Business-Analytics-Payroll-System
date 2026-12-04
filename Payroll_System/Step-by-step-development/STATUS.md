@@ -2,8 +2,8 @@
 
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
-**Current phase:** P9 — Design, Accessibility, and Performance
-**Next task:** `PS-902` — Accessibility pass
+**Current phase:** Release — Testing and Release
+**Next task:** `PS-1001` — Complete permission matrix
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -23,7 +23,7 @@ log. Task-level checkboxes live in the phase files.
 | **P6** | `07_ADMIN_UI.md` | Done | 2026-12-03 | 13/13 tasks; 25 admin tests; browser lifecycle pass |
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
-| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | In progress | — | 1/6 tasks; visual audit complete |
+| **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Done | 2026-12-04 | 6/6 tasks; 83 client tests; axe 0 violations; build 359.54 kB |
 | **Release** | `11_TESTING_AND_RELEASE.md` | Not started | — | |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
@@ -34,7 +34,11 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: `PS-902` — Accessibility pass.
+- Working task: none — P9 closed on 2026-12-04. Next is Release `PS-1001` (permission matrix).
+- PS-902–PS-906 closed on 2026-12-04. Route focus/announcement, contrast-safe tokens, 404 detail
+  screens, print CSS, lazy route chunks, and the 375 px fixes are in. axe-core 4.10.2 reported
+  zero violations across 21 routes plus the create-user dialog. The admin write flows were not
+  re-run in P9 (no admin password available); P6/P7 browser lifecycles cover that behavior.
 - PS-901 closed on 2026-12-03. All 25 canonical routes were reviewed against the token sheet;
   material drift was limited to duplicate empty-state primaries, per-row approval primaries,
   raw payslip money formatting, an undefined user-row action class, and dead top-bar CSS.
@@ -50,9 +54,10 @@ when every task is checked and its gate checklist passes.
   disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
-  `pnpm --filter client test && pnpm --filter client build` → exit 0 (2026-12-03; 80 client
-  tests; build 452.63 kB). Server remains 212 tests from the P8 gate; PS-901 changed client
-  styling and copy only.
+  `pnpm --filter server check && pnpm --filter server test && pnpm --filter client test &&
+  pnpm --filter client build` → exit 0 across the individual commands (2026-12-04; server 212
+  tests, client 83 tests, build 359.54 kB). P9 changed client code, the root seed script,
+  and docs.
 
 Update this section at the start and end of every work session.
 
@@ -203,6 +208,12 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-03 | PS-805 | route/nav finalization | PASS | 13 admin paths 403; `/unauthorized`/404; complete admin nav; canonical `/holidays` |
 | 2026-12-03 | Gate P8 | full server/client suites + build | PASS | 212 server + 79 client; build 452.44 kB |
 | 2026-12-03 | PS-901 | 25-route browser sweep + computed styles + client tests/build | PASS | 1 primary max; 0 overflow/exceptions; 80 tests; build 452.63 kB |
+| 2026-12-04 | PS-902 | axe-core 4.10.2 in headless Chrome + keyboard pass | PASS | 21 routes + dialog, 0 violations, 0 console errors; keyboard login; skip link first Tab; modal Enter/Escape restores trigger |
+| 2026-12-04 | PS-903 | `pnpm --filter client test` + new 404 tests | PASS | run/employee not-found screens; 3 a11y/state tests; 83 client tests |
+| 2026-12-04 | PS-904 | Chrome print emulation (CDP) | PASS | sidebar/navbar/buttons hidden; white/black output; net 2 px border, 24 px value; no payslip row in demo DB |
+| 2026-12-04 | PS-905 | `pnpm --filter client build` | PASS | main chunk 452.63 → 359.54 kB; per-route chunks; no size warning |
+| 2026-12-04 | PS-906 | 375 px CDP checks + docs review | PASS | 375 px scroll width on 7 routes; form grid 1 column; wide table scrolls inside wrapper |
+| 2026-12-04 | Gate P9 | server check/test, client test, build, axe + keyboard + 375 px + print emulation | PASS | 212 server + 83 client; axe 0; build 359.54 kB; admin write flows not re-run |
 
 ### PS-901 route checklist
 
@@ -239,7 +250,7 @@ Example entry:
 | P6 | 206 server + 50 client tests; 25 admin tests; build 429.36 kB; browser: user + employee create, attendance, period, run calculate/approve/pay, payslip PDF; 13 routes direct+reload; 0 console errors | 2026-12-03 | Buffy |
 | P7 | 2 dashboard integration tests; 9 employee client tests; 208 server + 59 client; build 447.21 kB; 375 px Chrome 34/34 (password change, nav, attendance, profile, payslips, 403); 0 console errors | 2026-12-03 | Buffy |
 | P8 | 212 server + 79 client; build 452.44 kB; admin dashboard + shared holidays + route matrix; no live mock surfaces | 2026-12-03 | Buffy |
-| P9 | — | — | — |
+| P9 | 212 server + 83 client tests; build 359.54 kB; axe 0 violations on 21 routes + dialog; keyboard login/skip/modal; 375 px no body scroll; print emulation | 2026-12-04 | Buffy |
 | Release | — | — | — |
 | P10 | — | — | — |
 

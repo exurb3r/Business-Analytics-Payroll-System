@@ -7,6 +7,7 @@ export function SessionExpiredPage() {
     <main className="auth-shell">
       <div className="auth-card card">
         <EmptyState
+          level={1}
           title="Session expired"
           description="Your session ended for security. Sign in again to continue where you left off."
           action={

@@ -14,6 +14,7 @@
     "test": "pnpm --filter server test && pnpm --filter client test",
     "check": "pnpm --filter server check",
     "seed:admin": "pnpm --filter server seed:admin",
-    "seed:settings": "pnpm --filter server seed:settings"
+    "seed:settings": "pnpm --filter server seed:settings",
+    "seed:employees": "pnpm --filter server seed:employees"
   }
 }

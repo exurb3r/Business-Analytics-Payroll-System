@@ -3,9 +3,10 @@
   --paper-raised: #f7f1e7;
   --teal: #76abae;
   --ink: #303841;
-  --ink-muted: rgba(48, 56, 65, 0.68);
+  --ink-muted: rgba(48, 56, 65, 0.78);
+  --ink-on-accent: #1a1d21;
   --vermilion: #ff5722;
-  --vermilion-deep: #d93f0b;
+  --vermilion-deep: #bf3309;
 
   --radius-sm: 4px;
   --radius-md: 6px;

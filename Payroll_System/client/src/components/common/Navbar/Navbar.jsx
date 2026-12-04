@@ -12,7 +12,7 @@ export function Navbar({
   menuOpen,
 }) {
   return (
-    <header className={styles.navbar}>
+    <header className={styles.navbar} data-app-chrome="true">
       <button
         type="button"
         className={styles.menu}

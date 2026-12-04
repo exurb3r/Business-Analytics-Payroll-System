@@ -80,7 +80,7 @@ export function PayslipDetailsPage() {
   }
 
   return (
-    <div className="stack">
+    <div className="stack payslip-print">
       <QueryState loading={loading} error={error} onRetry={reload}>
         {payslip ? (
           <>
@@ -184,7 +184,7 @@ export function PayslipDetailsPage() {
                     <CurrencyText minor={payslip.deductionsMinor} />
                   </span>
                 </div>
-                <div className="stat-card">
+                <div className="stat-card payslip-net">
                   <span className="stat-label">Net</span>
                   <span className="stat-value">
                     <CurrencyText minor={payslip.netMinor} />
