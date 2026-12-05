@@ -14,3 +14,4 @@ Thumbs.db
 .mongodb-binaries/
 
 .tmp-p7
+.acceptance-tmp
