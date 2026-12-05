@@ -55,7 +55,7 @@ export function EmployeeDetailsPage({ edit = false }) {
 
   const { data: employee, loading, error, reload } = useResource(
     () => employeeApi.get(id),
-    [id]
+    [id, edit]
   );
 
   async function save(payload) {

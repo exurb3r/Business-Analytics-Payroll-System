@@ -80,7 +80,7 @@ checklist is signed.
   snapshot, 401/403 access, append-only 404s for PATCH/PUT/DELETE, and 422s for invalid
   filters. Focused run: 3/3 in 2 files. Full server suite: 226/226 in 45 files.
 
-- [ ] **PS-1004 — Security review**
+- [x] **PS-1004 — Security review**
   Build: a checklist with evidence, not opinions.
   Files: `Payroll_System/docs/SECURITY-REVIEW.md`; fix any finding in code.
   Rules — verify each:
@@ -99,7 +99,15 @@ checklist is signed.
   Verify: each box has a test or a reviewed file reference; findings are fixed or recorded with
   an owner and date.
 
-- [ ] **PS-1005 — CI hardening**
+  Evidence (2026-12-05): `docs/SECURITY-REVIEW.md` records 11/11 controls passing, each with the
+  implementing file and backing test. No P0/P1/P2 findings; four accepted risks carry an owner
+  and date: CSRF relies on SameSite/CORS/Origin (O-1), rate limits are per-process behind a proxy
+  (O-2), `.env.example` placeholders must be replaced (O-3), and audit append-only is
+  application-level (O-4). Production guards were exercised and rejected `COOKIE_SECURE=false` and
+  equal token secrets. Focused security suites: 54/54 in 11 files; full server suite: 226/226 in
+  45 files.
+
+- [x] **PS-1005 — CI hardening**
   Build: CI blocks merges on the things that matter.
   Files: `.github/workflows/ci.yml`, root `package.json`.
   Rules: Node 22, pnpm with `--frozen-lockfile`, server syntax check, server tests, client
@@ -108,7 +116,21 @@ checklist is signed.
   Verify: run the exact CI commands locally from a clean clone; record results. If Actions
   cannot run here, state that explicitly in the run log.
 
-- [ ] **PS-1006 — Manual end-to-end script**
+  Evidence (2026-12-05): the workflow runs on Node 22 with `pnpm/action-setup` 12.6.0, keeps a
+  30-minute job timeout and read-only `contents` permission, installs with
+  `pnpm install --frozen-lockfile`, then fails on lockfile drift (`git diff --exit-code --
+  pnpm-lock.yaml`). Named steps run the server syntax check, the full server suite (including
+  `e2e.payroll.test.js`), client tests, and the client build. No lint gate was added because
+  the project has no linter. Root `package.json` exposes `pnpm ci` (`check && test && build`)
+  as the local equivalent. A clean clone of the commit passed the exact sequence: frozen
+  install with no lockfile diff; 96 syntax-checked files; 226/226 server tests in 45 files
+  with `MONGOMS_DOWNLOAD_DIR` set as in CI; 83/83 client tests in 18 files; production build
+  359.54 kB. Negative checks: a changed dependency specifier made the frozen install exit 1,
+  an invalid client source made the build exit 1, and an empty test filter made the server
+  suite exit 1. GitHub Actions was not executed in this environment; the same commands and
+  environment variables ran locally from the clean clone.
+
+- [x] **PS-1006 — Manual end-to-end script**
   Build: a human-run acceptance pass on a clean database.
   Files: `Payroll_System/docs/ACCEPTANCE.md`.
   Rules: steps with expected results:
@@ -126,6 +148,22 @@ checklist is signed.
   Verify: all steps pass; screenshots are optional but the run log records the environment
   (date, commit, browser, Mongo version).
 
+  Evidence (2026-12-05): `docs/ACCEPTANCE.md` contains the ten steps with fixed fixtures, exact
+  expected amounts, a failure guide, and a run-record template. A full dry run in headless
+  Chrome 158 on a clean `payroll_ps1006` database (MongoDB 7.0.24 single-node replica set)
+  passed 10/10: forced password change; two employees; 480-minute attendance with one day
+  approved and one pending; December totals gross 120000 / deductions 52400 / net 67600 with
+  the pending day excluded; approval lock (`409 PAYROLL_LOCKED`) and paid immutability; payslip,
+  one-page PDF (4,239 bytes), and print CSS; salary 26,000 → 30,000 leaving the paid snapshot
+  unchanged; January totals 138462 / 52769 / 85693 from the new rate; employee 403/404 denials;
+  and a clean session restore after an API restart. The run found one defect: the employee detail
+  kept the pre-edit rate until a reload because the edit and detail routes reused the component
+  and `useResource` depended only on `id`. Fixed by adding `edit` to the dependency list; the
+  saved value then appeared in 346 ms. Cosmetic issues recorded in the run record: a duplicated
+  full stop in the lock reason, “1 record … are read-only”, and a missing favicon. Client suite
+  83/83; build 359.54 kB. The product-owner sign-off line in `docs/ACCEPTANCE.md` §5.1 remains
+  blank.
+
 - [ ] **PS-1007 — Release checklist**
   Build: the signed handoff.
   Files: `Payroll_System/docs/RELEASE.md`, `Payroll_System/Step-by-step-development/STATUS.md` (final gate rows).
@@ -142,10 +180,13 @@ checklist is signed.
 
 - [x] Permission matrix is green for every protected route.
 - [x] Calculator coverage meets the threshold and all mandatory cases pass.
-- [ ] The e2e lifecycle test passes in CI. (the test passes locally; CI wiring is PS-1005)
-- [ ] The security review has no open P0/P1 findings.
-- [ ] CI runs on a frozen lockfile and fails on tests or build.
-- [ ] A human completed `docs/ACCEPTANCE.md` on a clean database.
+- [x] The e2e lifecycle test passes in CI. (wired into the `Server tests` step; clean-clone run
+  passed, including the e2e file; Actions itself was not executed here)
+- [x] The security review has no open P0/P1 findings.
+- [x] CI runs on a frozen lockfile and fails on tests or build. (frozen install, drift guard,
+  and failure exit codes verified locally)
+- [ ] A human completed `docs/ACCEPTANCE.md` on a clean database. (dry run 10/10 on 2026-12-05;
+  product-owner sign-off still blank in §5.1)
 - [ ] The release checklist is complete and limitations are documented.
 
 ## Defects prevented by construction

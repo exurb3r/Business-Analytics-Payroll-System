@@ -10,6 +10,9 @@ on:
       - 'Payroll_System/**'
       - '.github/workflows/ci.yml'
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -18,6 +21,7 @@ jobs:
       run:
         working-directory: Payroll_System
     env:
+      CI: true
       VITE_API_BASE_URL: http://localhost:3500/api
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +36,14 @@ jobs:
           cache: pnpm
           cache-dependency-path: Payroll_System/pnpm-lock.yaml
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter server check
+      - name: Install from the frozen lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Fail on lockfile drift
+        run: git diff --exit-code -- pnpm-lock.yaml
+
+      - name: Server syntax check
+        run: pnpm check
 
       - name: Cache MongoDB test binary
         uses: actions/cache@v4
@@ -41,8 +51,13 @@ jobs:
           path: Payroll_System/.mongodb-binaries
           key: mongodb-${{ runner.os }}-${{ hashFiles('Payroll_System/pnpm-lock.yaml') }}
 
-      - run: pnpm --filter server test
+      - name: Server tests (includes the e2e lifecycle test)
+        run: pnpm --filter server test
         env:
           MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/Payroll_System/.mongodb-binaries
-      - run: pnpm --filter client test
-      - run: pnpm --filter client build
+
+      - name: Client tests
+        run: pnpm --filter client test
+
+      - name: Client build
+        run: pnpm --filter client build

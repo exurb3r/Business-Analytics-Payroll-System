@@ -4,8 +4,9 @@ MERN payroll system built from `../mern-project-architecture-and-design.md` and 
 `../System_Corrections/`. The Vue prototype in `../Business Analytics Prototype/` is reference
 material only; no code is added there.
 
-**Current phase:** Release — Testing and Release (`PS-1001` next). P9 is complete; see
-`Step-by-step-development/STATUS.md` for the live tracker.
+**Current phase:** Release — Testing and Release (`PS-1007` next). The acceptance script and its
+dry run are in `docs/ACCEPTANCE.md`; see `Step-by-step-development/STATUS.md` for the live
+tracker.
 
 ---
 

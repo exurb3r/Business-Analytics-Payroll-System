@@ -3,7 +3,7 @@
 **Project:** Payroll System (MERN rebuild)
 **Plan version:** 2026-12-01
 **Current phase:** Release — Testing and Release
-**Next task:** `PS-1004` — Security review
+**Next task:** `PS-1007` — Release checklist
 
 This file is the only place for phase status, current focus, blockers, decisions, and the run
 log. Task-level checkboxes live in the phase files.
@@ -24,7 +24,7 @@ log. Task-level checkboxes live in the phase files.
 | **P7** | `08_EMPLOYEE_UI.md` | Done | 2026-12-03 | 5/5 tasks; 208 server + 59 client tests; 34/34 mobile checks |
 | **P8** | `09_DASHBOARD_AND_SUPPORTING_PAGES.md` | Done | 2026-12-03 | 5/5 tasks; 212 server + 79 client tests; final route matrix |
 | **P9** | `10_DESIGN_A11Y_PERFORMANCE.md` | Done | 2026-12-04 | 6/6 tasks; 83 client tests; axe 0 violations; build 359.54 kB |
-| **Release** | `11_TESTING_AND_RELEASE.md` | In progress | — | 3/7 tasks; matrix green; calculator 92.32% lines; e2e + audit green; 226 server tests |
+| **Release** | `11_TESTING_AND_RELEASE.md` | In progress | — | 6/7 tasks; matrix green; calculator 92.32% lines; e2e + audit green; security review 11/11, no P0/P1; CI hardened; acceptance dry run 10/10, sign-off pending; 226 server + 83 client tests |
 | **P10** | `12_MIGRATION_AND_CUTOVER.md` | Not started | — | |
 
 Allowed states: `Not started`, `In progress`, `Blocked`, `Done`. A phase becomes `Done` only
@@ -34,7 +34,30 @@ when every task is checked and its gate checklist passes.
 
 ## 2. Current focus
 
-- Working task: none — `PS-1003` closed on 2026-12-04. Next is `PS-1004` (security review).
+- Working task: none — `PS-1006` closed on 2026-12-05 (dry run passed; product-owner sign-off
+  still blank). Next is `PS-1007` (release checklist).
+- PS-1006 added `docs/ACCEPTANCE.md`: ten fixed-fixture steps with exact expected amounts, a
+  failure guide, and a run-record template. A clean-database dry run in headless Chrome 158
+  passed 10/10: forced password change, two employees, one approved and one pending attendance
+  day, December totals 120000/52400/67600, approval lock and paid immutability, payslip + PDF +
+  print CSS, salary change leaving the paid snapshot unchanged, January totals
+  138462/52769/85693, 403/404 denials, and session restore after an API restart. The run found
+  a stale employee-detail bug after a salary save; fixed by refetching when the edit/detail mode
+  changes (`[id, edit]`) and verified in 346 ms. Cosmetic findings recorded: duplicated full
+  stop in the lock reason, singular/plural banner copy, and a missing favicon. Client suite
+  83/83; build 359.54 kB.
+- PS-1005 hardened `.github/workflows/ci.yml`: Node 22, pnpm 12.6.0, `--frozen-lockfile`, an
+  explicit lockfile-drift guard, read-only permissions, a 30-minute timeout, and named steps
+  for the syntax check, server tests (including e2e), client tests, and the client build. No
+  lint gate was added (no linter in the project). Root `package.json` has `pnpm ci` as the
+  local equivalent. A clean clone passed the exact sequence (226 server + 83 client tests,
+  build 359.54 kB); drift, build failure, and an empty test run each exited 1. GitHub Actions
+  was not executed locally.
+- PS-1004 added `docs/SECURITY-REVIEW.md`: 11/11 controls pass with a file and test reference
+  each; no P0/P1/P2 findings. Four accepted risks are recorded with owners and dates (CSRF
+  defense without a token, per-process rate limits behind a proxy, placeholder env values, and
+  application-level audit immutability). The production cookie and secret-difference guards were
+  exercised directly; focused security suites 54/54 in 11 files; full server suite 226/226.
 - PS-1003 added the end-to-end lifecycle test (`e2e.payroll.test.js`) and the audit regression
   suite (`audit.test.js`). The e2e walks a new login from account creation through approval,
   calculation, approval, payment, payslip read/PDF, a later salary edit that leaves the
@@ -67,10 +90,12 @@ when every task is checked and its gate checklist passes.
   disposable `payroll_p7_verify`, since dropped. The local `payroll` DB has `admin@example.com`
   and three demo employees (`EMP-DEMO-001..003`, temporary password `EmployeeDemo123!`).
 - Last green command:
-  `pnpm --filter server test e2e.payroll audit.test.js && pnpm --filter server test` →
-  exit 0 (2026-12-04; 3/3 focused and 226/226 full). Calculator coverage 92.32%
-  statements/lines. Client remains 83 tests with a 359.54 kB build from the P9 gate; the
-  Release tasks so far changed server tests, docs, and the coverage dev dependency.
+  `pnpm --filter client test && pnpm --filter client build` → exit 0 (2026-12-05; 83/83 client in
+  18 files; build 359.54 kB) after the PS-1006 fix. A clean-database browser acceptance passed
+  10/10; the server suite is unchanged at 226/226 in 45 files. Calculator coverage remains
+  92.32% statements/lines. The PS-1005 clean-clone CI sequence also remains green (96 files;
+  226/226 + 83/83; 359.54 kB; drift/build/empty-test exits 1); GitHub Actions was not run
+  locally.
 
 Update this section at the start and end of every work session.
 
@@ -230,6 +255,9 @@ One row per verified task or gate. Never check a task without a row here.
 | 2026-12-04 | PS-1001 | `pnpm --filter server test permissions`; `pnpm --filter server test` | PASS | 13/13 filtered; 214/214 full; 69 rows over 48 protected routes; `docs/TEST-MATRIX.md` |
 | 2026-12-04 | PS-1002 | `pnpm --filter server test payroll money dates attendance`; full suite; calculator coverage | PASS | 93/93 focused; 223/223 full; 92.32% stmts/lines; 100 seeded property cases |
 | 2026-12-04 | PS-1003 | `pnpm --filter server test e2e.payroll audit.test.js`; `pnpm --filter server test` | PASS | 3/3 focused; 226/226 full in 45 files; lifecycle, immutable snapshot/PDF, locks, audit counts + filters |
+| 2026-12-05 | PS-1004 | security suites + full server suite + config guards | PASS | 11/11 controls; 54/54 focused in 11 files; 226/226 full; no P0/P1; 4 accepted risks recorded in `docs/SECURITY-REVIEW.md` |
+| 2026-12-05 | PS-1005 | clean-clone CI sequence: frozen install, drift check, `pnpm check`, server + client tests, build | PASS | Node 22; 96 files; 226/226 + 83/83; build 359.54 kB; drift/build/empty-test exits 1; Actions not run locally |
+| 2026-12-05 | PS-1006 | clean-DB browser acceptance (10 steps); `pnpm --filter client test`; `pnpm --filter client build` | PASS | 10/10; Dec 120000/52400/67600; Jan 138462/52769/85693; PDF 4,239 B; D-1 fixed; 83/83; build 359.54 kB; product-owner sign-off pending |
 
 ### PS-901 route checklist
 
@@ -267,7 +295,7 @@ Example entry:
 | P7 | 2 dashboard integration tests; 9 employee client tests; 208 server + 59 client; build 447.21 kB; 375 px Chrome 34/34 (password change, nav, attendance, profile, payslips, 403); 0 console errors | 2026-12-03 | Buffy |
 | P8 | 212 server + 79 client; build 452.44 kB; admin dashboard + shared holidays + route matrix; no live mock surfaces | 2026-12-03 | Buffy |
 | P9 | 212 server + 83 client tests; build 359.54 kB; axe 0 violations on 21 routes + dialog; keyboard login/skip/modal; 375 px no body scroll; print emulation | 2026-12-04 | Buffy |
-| Release | In progress: permissions 13/13; calculator 93/93 and 92.32% lines; e2e/audit 3/3; full server 226/226 in 45 files | 2026-12-04 | Buffy |
+| Release | In progress: permissions 13/13; calculator 93/93 and 92.32% lines; e2e/audit 3/3; security review 11/11 with no P0/P1; full server 226/226 in 45 files; focused security 54/54; CI hardened (Node 22, frozen lockfile, drift guard, 30-min timeout) with clean-clone 226/226 + 83/83 + build; acceptance script dry run 10/10 with one fixed defect, product-owner sign-off pending | 2026-12-05 | Buffy |
 | P10 | — | — | — |
 
 ---
